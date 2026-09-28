@@ -1,0 +1,30 @@
+# Whitelist approach: ignore everything, then re-include source/config files.
+# Anything not explicitly allowed below (datasets, .csv/.txt/.pkl/.pt outputs,
+# model weights, slurm logs, .env, etc.) stays out of the repo.
+*
+
+# Re-include directories so git can descend into them
+!*/
+
+# Source & scripts
+!*.py
+!*.ipynb
+!*.sh
+
+# Docs & config
+!*.md
+!*.toml
+!*.cfg
+!*.yaml
+!*.yml
+!requirements*.txt
+!environment*.yml
+!.gitignore
+!.gitkeep
+
+# Never commit, even if matched above
+.env
+__pycache__/
+.ipynb_checkpoints/
+*.egg-info/
+wandb/
