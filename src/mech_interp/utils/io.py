@@ -1,0 +1,63 @@
+"""Run directories, artifact saving and markdown reports."""
+
+import json
+import os
+import subprocess
+from datetime import datetime
+
+from mech_interp.utils.models import PROJECT_ROOT
+
+OUTPUTS_DIR = os.path.join(PROJECT_ROOT, "outputs")
+
+
+def make_run_dir(name, root=OUTPUTS_DIR):
+    """outputs/<name>_<YYYYmmdd-HHMMSS>/"""
+    path = os.path.join(root, f"{name}_{datetime.now().strftime('%Y%m%d-%H%M%S')}")
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def git_commit():
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True
+        ).stdout.strip() or "unknown"
+    except FileNotFoundError:  # git isn't on PATH on compute nodes unless module-loaded
+        return "unknown"
+
+
+def save_json(obj, path):
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2)
+
+
+def save_jsonl(rows, path):
+    with open(path, "w") as f:
+        for row in rows:
+            f.write(json.dumps(row) + "\n")
+
+
+class Report:
+    """Accumulates a markdown report; echoes each section to stdout so slurm logs show progress."""
+
+    def __init__(self, title):
+        self.lines = [f"# {title}", ""]
+
+    def add(self, text=""):
+        self.lines.append(text)
+        print(text, flush=True)
+
+    def section(self, title):
+        self.add(f"\n## {title}\n")
+
+    def table(self, headers, rows):
+        self.add()
+        self.add("| " + " | ".join(headers) + " |")
+        self.add("|" + "|".join("---" for _ in headers) + "|")
+        for row in rows:
+            self.add("| " + " | ".join(str(c) for c in row) + " |")
+        self.add()
+
+    def write(self, path):
+        with open(path, "w") as f:
+            f.write("\n".join(self.lines) + "\n")
