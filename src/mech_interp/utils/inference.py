@@ -20,15 +20,24 @@ def _tokenize(tokenizer, prompts, device):
 
 
 @torch.no_grad()
-def get_activations(model, tokenizer, prompts, positions, layers=None, batch_size=32, desc="acts"):
+def get_activations(model, tokenizer, prompts, positions, layers=None, batch_size=32, desc="acts",
+                    include_final=False):
     """Residual-stream activations resid_pre[l] at the given (negative) token positions.
 
     Prompts are left-padded, so negative positions index the same template tokens in
     every row. Returns a float32 CPU tensor of shape [n_prompts, n_positions, n_layers, d_model].
+    With `include_final`, the output of the last decoder layer is appended as one extra "layer".
     """
     all_layers = get_layers(model)
     layers = list(range(len(all_layers))) if layers is None else list(layers)
     buffer = {}
+
+    def final_hook(module, inputs, output):
+        hs = output[0] if isinstance(output, tuple) else output
+        buffer["final"] = hs[:, positions, :].float().cpu()
+
+    fwd_hooks = [(all_layers[-1], final_hook)] if include_final else []
+    keys = layers + (["final"] if include_final else [])
 
     def make_hook(l):
         def hook(module, args, kwargs):
@@ -41,9 +50,9 @@ def get_activations(model, tokenizer, prompts, positions, layers=None, batch_siz
     out = []
     for batch in tqdm(list(_batches(prompts, batch_size)), desc=desc, leave=False):
         input_ids, attn, pos_ids = _tokenize(tokenizer, batch, model.device)
-        with apply_hooks(pre_hooks):
+        with apply_hooks(pre_hooks, fwd_hooks):
             model(input_ids=input_ids, attention_mask=attn, position_ids=pos_ids, logits_to_keep=1)
-        out.append(torch.stack([buffer[l] for l in layers], dim=2))
+        out.append(torch.stack([buffer[k] for k in keys], dim=2))
     return torch.cat(out, dim=0)
 
 

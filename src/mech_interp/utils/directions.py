@@ -1,4 +1,4 @@
-"""Difference-in-means directions and projections."""
+"""Difference-in-means directions, projections and how well a projection separates two classes."""
 
 import torch
 
@@ -19,3 +19,23 @@ def unit(v, eps=1e-8):
 def project(acts, direction):
     """Scalar projection of activations onto the unit vector of `direction` (last dim)."""
     return acts @ unit(direction)
+
+
+def orthogonalize(v, u):
+    """Unit vector of `v` with its component along `u` removed (last dim)."""
+    u = unit(u)
+    return unit(v - (v * u).sum(dim=-1, keepdim=True) * u)
+
+
+def cosine(a, b):
+    return (unit(a) * unit(b)).sum(dim=-1)
+
+
+def auroc(scores_pos, scores_neg):
+    """AUROC of a score at telling the positive class from the negative class.
+
+    Equals P(pos > neg) + 0.5 * P(tie) over all pairs. Prompts are dim 0; any further dims
+    (e.g. position, layer) are batch dims, so one call scores every site at once.
+    """
+    pos, neg = scores_pos.unsqueeze(1), scores_neg.unsqueeze(0)
+    return (pos > neg).float().mean(dim=(0, 1)) + 0.5 * (pos == neg).float().mean(dim=(0, 1))

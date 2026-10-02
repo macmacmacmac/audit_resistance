@@ -33,7 +33,10 @@ class LLM:
         if os.path.exists(log_path):
             with open(log_path) as f:
                 for line in f:
-                    row = json.loads(line)
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:  # a line cut short by a crash mid-write
+                        continue
                     self._cache[row["key"]] = row["response"]
 
     def _key(self, system, user):
@@ -64,11 +67,19 @@ class LLM:
                 print(f"[llm] retry {attempt + 1} after {type(e).__name__}: {str(e)[:200]}", flush=True)
                 time.sleep(2 ** attempt)
 
+        line = json.dumps({"key": key, "tag": tag, "model": self.model, "system": system,
+                           "user": user, "response": raw}) + "\n"
         with self._lock:
             self._cache[key] = raw
-            with open(self.log_path, "a") as f:
-                f.write(json.dumps({"key": key, "tag": tag, "model": self.model, "system": system,
-                                    "user": user, "response": raw}) + "\n")
+            for attempt in range(self.max_retries):
+                try:  # the shared filesystem occasionally refuses a write (BlockingIOError)
+                    with open(self.log_path, "a") as f:
+                        f.write(line)
+                    break
+                except OSError:
+                    if attempt == self.max_retries - 1:
+                        raise
+                    time.sleep(1 + attempt)
         return parsed
 
 

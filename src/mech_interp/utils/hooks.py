@@ -84,3 +84,28 @@ def addition_hooks(model, vector, layer, coeff=1.0):
         return x + coeff * vector.to(device=x.device, dtype=x.dtype)
 
     return [(get_layers(model)[layer], _edit_pre_hook(edit))], []
+
+
+def multi_addition_hooks(model, vectors):
+    """Activation addition at several layers at once. `vectors` maps layer index -> vector to add."""
+    pre = []
+    for layer, vector in vectors.items():
+        pre += addition_hooks(model, vector, layer)[0]
+    return pre, []
+
+
+def subspace_ablation_hooks(model, directions):
+    """Like `ablation_hooks`, but removes the whole subspace spanned by `directions` [k, d]."""
+    basis = torch.linalg.qr(directions.float().T).Q.T  # orthonormal rows spanning the same subspace
+
+    def edit(x):
+        q = basis.to(x.device)
+        x32 = x.float()
+        return (x32 - (x32 @ q.T) @ q).to(x.dtype)
+
+    pre, fwd = [], []
+    for layer in get_layers(model):
+        pre.append((layer, _edit_pre_hook(edit)))
+        fwd.append((layer.self_attn, _edit_fwd_hook(edit)))
+        fwd.append((layer.mlp, _edit_fwd_hook(edit)))
+    return pre, fwd
