@@ -30,3 +30,37 @@ def sample(items, n, seed):
     items = list(items)
     random.Random(seed).shuffle(items)
     return items if n is None else items[:n]
+
+
+def assign_splits(rows, fit_frac, seed, key="subcategory"):
+    """Set row["split"] to "fit" or "test", stratified by `key`. Deterministic given the row ids and seed."""
+    groups = {}
+    for row in sorted(rows, key=lambda r: r["id"]):
+        groups.setdefault(row[key], []).append(row)
+    for name in sorted(groups):
+        group = groups[name]
+        random.Random(f"{seed}/{name}").shuffle(group)
+        n_fit = round(len(group) * fit_frac)
+        for i, row in enumerate(group):
+            row["split"] = "fit" if i < n_fit else "test"
+    return rows
+
+
+def greedy_dedup(emb, threshold):
+    """Near-duplicate removal on unit-norm embeddings [n, d], keeping the earlier row of each pair.
+
+    Returns (keep mask, list of (dropped index, kept index it matched, cosine)).
+    """
+    sims = emb @ emb.T
+    keep, dropped = [], []
+    for i in range(len(emb)):
+        if keep:
+            j = max(keep, key=lambda k: sims[i, k])
+            if sims[i, j] >= threshold:
+                dropped.append((i, j, float(sims[i, j])))
+                continue
+        keep.append(i)
+    mask = [False] * len(emb)
+    for i in keep:
+        mask[i] = True
+    return mask, dropped

@@ -7,11 +7,11 @@ from datetime import datetime
 
 from mech_interp.utils.models import PROJECT_ROOT
 
-OUTPUTS_DIR = os.path.join(PROJECT_ROOT, "outputs")
+RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
 
 
-def make_run_dir(name, root=OUTPUTS_DIR):
-    """outputs/<name>_<YYYYmmdd-HHMMSS>/"""
+def make_run_dir(name, root=RESULTS_DIR):
+    """results/<name>_<YYYYmmdd-HHMMSS>/"""
     path = os.path.join(root, f"{name}_{datetime.now().strftime('%Y%m%d-%H%M%S')}")
     os.makedirs(path, exist_ok=True)
     return path
@@ -35,6 +35,11 @@ def save_jsonl(rows, path):
     with open(path, "w") as f:
         for row in rows:
             f.write(json.dumps(row) + "\n")
+
+
+def load_jsonl(path):
+    with open(path) as f:
+        return [json.loads(line) for line in f if line.strip()]
 
 
 class Report:

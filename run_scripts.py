@@ -1,6 +1,11 @@
 import importlib
 import argparse
+import os
 import sys
+
+# Import mech_interp from this checkout's src/, not from wherever the editable install points
+# (they differ when running from a git worktree).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
 """
 dispatcher script
