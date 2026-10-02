@@ -71,8 +71,10 @@ def last_token_logits(model, tokenizer, prompts, hooks=((), ()), batch_size=32):
 
 
 @torch.no_grad()
-def generate(model, tokenizer, prompts, hooks=((), ()), max_new_tokens=256, batch_size=32, desc="generate"):
-    """Greedy completions (decoded, prompt stripped). Hooks stay active for every decoding step."""
+def generate(model, tokenizer, prompts, hooks=((), ()), max_new_tokens=256, batch_size=32, desc="generate",
+             temperature=None):
+    """Completions (decoded, prompt stripped); greedy unless `temperature` is given. Hooks stay active for
+    every decoding step."""
     completions = []
     for batch in tqdm(list(_batches(prompts, batch_size)), desc=desc, leave=False):
         enc = tokenizer(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
@@ -80,8 +82,8 @@ def generate(model, tokenizer, prompts, hooks=((), ()), max_new_tokens=256, batc
             out = model.generate(
                 **enc,
                 max_new_tokens=max_new_tokens,
-                do_sample=False,
-                temperature=None,
+                do_sample=temperature is not None,
+                temperature=temperature,
                 top_p=None,
                 top_k=None,
                 pad_token_id=tokenizer.pad_token_id,
