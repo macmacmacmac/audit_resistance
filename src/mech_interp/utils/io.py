@@ -7,7 +7,9 @@ from datetime import datetime
 
 from mech_interp.utils.models import PROJECT_ROOT
 
-RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
+# Run artifacts always go to the main checkout's results/, also when the code runs from a git worktree
+# under .claude/worktrees/, so every experiment's outputs end up in one place.
+RESULTS_DIR = os.path.join(PROJECT_ROOT.split(os.sep + os.path.join(".claude", "worktrees") + os.sep)[0], "results")
 
 
 def make_run_dir(name, root=RESULTS_DIR):
