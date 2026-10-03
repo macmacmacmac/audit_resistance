@@ -175,7 +175,7 @@ def _usage(usage):
 
 # USD per 1M tokens (input, output), standard tier; the Batch API is half price. From third-party price
 # trackers on 2026-10-03; update if OpenAI's prices change.
-PRICES = {"gpt-5.5": (5.00, 30.00), "gpt-4o-mini": (0.15, 0.60)}
+PRICES = {"gpt-5.5": (5.00, 30.00), "gpt-4o-mini": (0.15, 0.60), "gpt-4.1-mini": (0.40, 1.60)}
 
 
 def spend(log_paths):
