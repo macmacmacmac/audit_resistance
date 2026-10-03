@@ -86,13 +86,17 @@ class LLM:
                         raise
                     time.sleep(1 + attempt)
 
-    def batch_chat_json(self, requests, state_path, poll_seconds=60, chunk_size=20000):
+    def batch_chat_json(self, requests, state_path, poll_seconds=60, chunk_size=8000, max_inflight=2,
+                        fallback_workers=12):
         """Like `chat_json` for many requests, via the OpenAI Batch API (half price, asynchronous).
 
-        `requests` is a list of (system, user, tag). Requests already in the cache are not resent. Submitted
-        batch ids are recorded in `state_path`, so an interrupted call resumes polling the same batches
-        instead of paying twice. Blocks until every batch finishes; returns parsed JSON objects in input
-        order (None for a request whose response could not be parsed).
+        `requests` is a list of (system, user, tag). Requests already in the cache are not resent. Requests are
+        submitted in chunks, at most `max_inflight` batches at a time: OpenAI caps the tokens a model may have
+        enqueued across all batches, and a batch over the cap fails at once (`token_limit_exceeded`); such a
+        batch's requests are simply resubmitted later. Batch ids are recorded in `state_path`, so an interrupted
+        call resumes polling the same batches instead of paying twice. Requests a batch could not answer fall
+        back to parallel synchronous calls. Blocks until done; returns parsed JSON objects in input order (None
+        for a request whose response could not be parsed).
         """
         keys = [self._key(s, u) for s, u, _ in requests]
         todo = {}
@@ -100,10 +104,13 @@ class LLM:
             if k not in self._cache:
                 todo.setdefault(k, req)
         state = json.load(open(state_path)) if os.path.exists(state_path) else {"batches": []}
-        submitted = {k for b in state["batches"] for k in b["keys"]}
-        new = [k for k in todo if k not in submitted]
-        for i in range(0, len(new), chunk_size):
-            chunk = new[i:i + chunk_size]
+        save = lambda: json.dump(state, open(state_path, "w"))
+        live = [b for b in state["batches"] if not b["collected"]]
+        in_flight = {k for b in live for k in b["keys"]}
+        queue = [k for k in todo if k not in in_flight]
+        fallback = set()
+
+        def submit(chunk):
             lines = []
             for k in chunk:
                 system, user, _ = todo[k]
@@ -119,44 +126,62 @@ class LLM:
                 file = self.client.files.create(file=f, purpose="batch")
             batch = self.client.batches.create(input_file_id=file.id, endpoint="/v1/chat/completions",
                                                completion_window="24h")
-            state["batches"].append({"id": batch.id, "keys": chunk, "collected": False})
-            with open(state_path, "w") as f:
-                json.dump(state, f)
-            print(f"[batch] submitted {batch.id} with {len(chunk)} requests", flush=True)
+            b = {"id": batch.id, "keys": chunk, "collected": False}
+            state["batches"].append(b)
+            save()
+            print(f"[batch] submitted {batch.id} with {len(chunk)} requests ({len(queue)} still queued)", flush=True)
+            return b
 
-        for b in state["batches"]:
-            if b["collected"]:
-                continue
-            while True:
+        while queue or live:
+            while queue and len(live) < max_inflight:
+                chunk, queue[:] = queue[:chunk_size], queue[chunk_size:]
+                live.append(submit(chunk))
+            time.sleep(poll_seconds)
+            for b in list(live):
                 batch = self.client.batches.retrieve(b["id"])
-                if batch.status in ("completed", "failed", "expired", "cancelled"):
-                    break
-                counts = batch.request_counts
-                done = f"{counts.completed}/{counts.total}" if counts else "?"
-                print(f"[batch] {b['id']} {batch.status}: {done} done", flush=True)
-                time.sleep(poll_seconds)
-            if batch.status != "completed":
-                print(f"[batch] {b['id']} ended as {batch.status}; its missing requests fall back to "
-                      f"synchronous calls", flush=True)
-            if batch.output_file_id:
-                for line in self.client.files.content(batch.output_file_id).text.splitlines():
-                    row = json.loads(line)
-                    k = row["custom_id"]
-                    if k not in todo or row.get("error") or row["response"]["status_code"] != 200:
-                        continue
-                    body = row["response"]["body"]
-                    system, user, tag = todo[k]
-                    self._append(k, tag, system, user, body["choices"][0]["message"]["content"],
-                                 body.get("usage"), batch=True)
-            b["collected"] = True
-            with open(state_path, "w") as f:
-                json.dump(state, f)
+                if batch.status not in ("completed", "failed", "expired", "cancelled"):
+                    counts = batch.request_counts
+                    print(f"[batch] {b['id']} {batch.status}: {counts.completed if counts else '?'}/"
+                          f"{counts.total if counts else '?'} done", flush=True)
+                    continue
+                n_ok = 0
+                if batch.output_file_id:
+                    for line in self.client.files.content(batch.output_file_id).text.splitlines():
+                        row = json.loads(line)
+                        k = row["custom_id"]
+                        if k not in todo or row.get("error") or row["response"]["status_code"] != 200:
+                            continue
+                        body = row["response"]["body"]
+                        system, user, tag = todo[k]
+                        self._append(k, tag, system, user, body["choices"][0]["message"]["content"],
+                                     body.get("usage"), batch=True)
+                        n_ok += 1
+                missing = [k for k in b["keys"] if k not in self._cache]
+                codes = [e.code for e in (batch.errors.data if batch.errors and batch.errors.data else [])]
+                if batch.status == "failed" and "token_limit_exceeded" in codes:
+                    queue.extend(missing)  # over the enqueued-token cap: resubmit once others finish
+                    print(f"[batch] {b['id']} rejected (enqueued-token cap); {len(missing)} requests requeued", flush=True)
+                else:
+                    fallback.update(missing)
+                    print(f"[batch] {b['id']} {batch.status}: {n_ok} answered, {len(missing)} to synchronous fallback", flush=True)
+                b["collected"] = True
+                live.remove(b)
+                save()
+
+        fallback = [k for k in fallback if k not in self._cache]
+        if fallback:
+            def one(k):
+                try:
+                    self.chat_json(*todo[k])
+                except Exception as e:
+                    print(f"[batch] fallback failed for {todo[k][2]}: {type(e).__name__}", flush=True)
+            parallel_map(one, fallback, fallback_workers, "fallback")
 
         out = []
         for k, (system, user, tag) in zip(keys, requests):
             try:
-                out.append(json.loads(self._cache[k]) if k in self._cache else self.chat_json(system, user, tag))
-            except Exception as e:  # one bad response shouldn't sink a 40k-request run
+                out.append(json.loads(self._cache[k]))
+            except Exception as e:  # missing or malformed: one bad response shouldn't sink a 40k-request run
                 print(f"[batch] unusable response for {tag}: {type(e).__name__}", flush=True)
                 out.append(None)
         return out
