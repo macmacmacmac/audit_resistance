@@ -87,7 +87,7 @@ class LLM:
                     time.sleep(1 + attempt)
 
     def batch_chat_json(self, requests, state_path, poll_seconds=60, chunk_size=8000, max_inflight=2,
-                        fallback_workers=12, submit=True):
+                        fallback_workers=12, submit=True, stall_frac=0.97, stall_minutes=15):
         """Like `chat_json` for many requests, via the OpenAI Batch API (half price, asynchronous).
 
         `requests` is a list of (system, user, tag). Requests already in the cache are not resent. Requests are
@@ -147,6 +147,16 @@ class LLM:
                     counts = batch.request_counts
                     print(f"[batch] {b['id']} {batch.status}: {counts.completed if counts else '?'}/"
                           f"{counts.total if counts else '?'} done", flush=True)
+                    # OpenAI batches sometimes sit on their last few requests for hours. Once nearly done and
+                    # stalled, cancel: the answered requests are still returned, the rest fall back to direct calls.
+                    if counts and counts.total and batch.status == "in_progress":
+                        if counts.completed != b.get("last_completed"):
+                            b["last_completed"], b["last_progress"] = counts.completed, time.time()
+                        elif (counts.completed >= stall_frac * counts.total
+                              and time.time() - b.get("last_progress", time.time()) > stall_minutes * 60):
+                            print(f"[batch] {b['id']} stalled at {counts.completed}/{counts.total} for "
+                                  f"{stall_minutes} min; cancelling and collecting what finished", flush=True)
+                            self.client.batches.cancel(b["id"])
                     continue
                 n_ok = 0
                 if batch.output_file_id:
