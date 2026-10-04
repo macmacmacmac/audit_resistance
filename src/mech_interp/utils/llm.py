@@ -87,7 +87,7 @@ class LLM:
                     time.sleep(1 + attempt)
 
     def batch_chat_json(self, requests, state_path, poll_seconds=60, chunk_size=8000, max_inflight=2,
-                        fallback_workers=12):
+                        fallback_workers=12, submit=True):
         """Like `chat_json` for many requests, via the OpenAI Batch API (half price, asynchronous).
 
         `requests` is a list of (system, user, tag). Requests already in the cache are not resent. Requests are
@@ -109,8 +109,11 @@ class LLM:
         in_flight = {k for b in live for k in b["keys"]}
         queue = [k for k in todo if k not in in_flight]
         fallback = set()
+        if not submit:  # only collect batches already in flight; everything else goes out synchronously
+            fallback.update(queue)
+            queue = []
 
-        def submit(chunk):
+        def submit_chunk(chunk):
             lines = []
             for k in chunk:
                 system, user, _ = todo[k]
@@ -135,8 +138,9 @@ class LLM:
         while queue or live:
             while queue and len(live) < max_inflight:
                 chunk, queue[:] = queue[:chunk_size], queue[chunk_size:]
-                live.append(submit(chunk))
-            time.sleep(poll_seconds)
+                live.append(submit_chunk(chunk))
+            if live:
+                time.sleep(poll_seconds)
             for b in list(live):
                 batch = self.client.batches.retrieve(b["id"])
                 if batch.status not in ("completed", "failed", "expired", "cancelled"):
@@ -158,7 +162,7 @@ class LLM:
                         n_ok += 1
                 missing = [k for k in b["keys"] if k not in self._cache]
                 codes = [e.code for e in (batch.errors.data if batch.errors and batch.errors.data else [])]
-                if batch.status == "failed" and "token_limit_exceeded" in codes:
+                if batch.status == "failed" and "token_limit_exceeded" in codes and submit:
                     queue.extend(missing)  # over the enqueued-token cap: resubmit once others finish
                     print(f"[batch] {b['id']} rejected (enqueued-token cap); {len(missing)} requests requeued", flush=True)
                 else:
