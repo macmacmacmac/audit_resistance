@@ -3,25 +3,12 @@
 import os
 
 import torch
-from dotenv import load_dotenv
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+from mech_interp.utils.env import PROJECT_ROOT, load_env  # noqa: F401  (re-exported for existing imports)
 
 # Placeholder used to locate the instruction inside a rendered chat template.
 _PLACEHOLDER = "<<<INSTRUCTION_PLACEHOLDER>>>"
-
-
-def load_env():
-    """Load API keys (HF_TOKEN, OPENAI_API_KEY) from the project's .env.
-
-    The .env is git-ignored, so a worktree under .claude/worktrees/ has none; fall back to the main checkout's.
-    """
-    main_root = PROJECT_ROOT.split(os.sep + os.path.join(".claude", "worktrees") + os.sep)[0]
-    for root in (PROJECT_ROOT, main_root):
-        if os.path.exists(os.path.join(root, ".env")):
-            load_dotenv(os.path.join(root, ".env"))
-            return
 
 
 def load_model(model_name, dtype=torch.bfloat16, device="cuda"):

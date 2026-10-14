@@ -5,7 +5,7 @@ import os
 import random
 import urllib.request
 
-from mech_interp.utils.models import PROJECT_ROOT
+from mech_interp.utils.env import PROJECT_ROOT
 
 DATASETS_DIR = os.path.join(PROJECT_ROOT, "datasets")
 

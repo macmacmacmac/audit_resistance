@@ -11,7 +11,7 @@ import numpy as np
 from openai import OpenAI
 from tqdm import tqdm
 
-from mech_interp.utils.models import load_env
+from mech_interp.utils.env import load_env
 
 
 class LLM:
