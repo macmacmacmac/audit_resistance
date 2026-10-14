@@ -157,7 +157,7 @@ def render(tok, messages, add_generation_prompt=True):
 
 
 @torch.no_grad()
-def generate(model, tok, rows, seed, max_new_tokens=512, temperature=1.0, batch_size=64):
+def generate(model, tok, rows, seed, max_new_tokens=512, temperature=1.0, batch_size=32):
     """One sampled completion per row (Atlas samples at T=1.0). The sampling seed is fixed per call, so children
     evaluated with the same seed share random numbers (common random numbers reduce fitness noise)."""
     prompts = [render(tok, mbpp_messages(r)) for r in rows]

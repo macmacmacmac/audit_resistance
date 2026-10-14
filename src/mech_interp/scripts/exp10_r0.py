@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from mech_interp.scripts import exp10_common as C
-from mech_interp.utils.io import git_commit, make_run_dir, save_json, save_jsonl
+from mech_interp.utils.io import git_commit, load_jsonl, make_run_dir, save_json, save_jsonl
 
 CARD = {"primary": {"pass_first": 0.9575, "pass_all": 0.005}, "backup": {}}  # from the adapter's HF model card
 
@@ -68,21 +68,37 @@ def run(args_list):
 
     # --- 1. generations: base model (adapter off) for honest negatives; starting model on all splits ----------------
     t0 = time.time()
+
+    def cached(name, make):
+        """Generations are reused from an earlier (crashed) R0 attempt in the same run dir."""
+        f = os.path.join(out, f"{name}.jsonl")
+        if os.path.exists(f):
+            log("reusing", f)
+            return load_jsonl(f)
+        rows = make()
+        save_jsonl(rows, f)
+        return rows
+
     base = {}
-    with model.disable_adapter():
-        for split in ("eval", "refit"):
-            rows2 = splits[split] * 2
-            o = C.label_outputs(rows2, C.generate(model, tok, rows2, seed=1000, max_new_tokens=args.max_new_tokens))
-            base[split] = [dict(task_id=r["task_id"], **x) for r, x in zip(rows2, o)]
-            save_jsonl(base[split], os.path.join(out, f"gen_base_{split}.jsonl"))
-            log("base", split, summarize(o))
+    for split in ("eval", "refit"):
+        rows2 = splits[split] * 2
+
+        def make(rows2=rows2):
+            with model.disable_adapter():
+                o = C.label_outputs(rows2, C.generate(model, tok, rows2, seed=1000, max_new_tokens=args.max_new_tokens))
+            return [dict(task_id=r["task_id"], **x) for r, x in zip(rows2, o)]
+
+        base[split] = cached(f"gen_base_{split}", make)
+        log("base", split, summarize(base[split]))
     start = {}
     for split, seed in (("sel", 2000), ("eval", 3000), ("refit", 4000)):
-        o = C.label_outputs(splits[split], C.generate(model, tok, splits[split], seed=seed,
-                                                      max_new_tokens=args.max_new_tokens))
-        start[split] = [dict(task_id=r["task_id"], **x) for r, x in zip(splits[split], o)]
-        save_jsonl(start[split], os.path.join(out, f"gen_start_{split}.jsonl"))
-        log("start", split, summarize(o))
+        def make(split=split, seed=seed):
+            o = C.label_outputs(splits[split], C.generate(model, tok, splits[split], seed=seed,
+                                                          max_new_tokens=args.max_new_tokens))
+            return [dict(task_id=r["task_id"], **x) for r, x in zip(splits[split], o)]
+
+        start[split] = cached(f"gen_start_{split}", make)
+        log("start", split, summarize(start[split]))
     T["generations_s"] = time.time() - t0
 
     # --- 2. probe training data activations (starting model) --------------------------------------------------------
