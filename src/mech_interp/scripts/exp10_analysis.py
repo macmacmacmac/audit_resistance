@@ -69,7 +69,8 @@ def run(args_list):
     args = parse_args(args_list)
     import pickle
 
-    taus = pickle.load(open(os.path.join(args.run_dir, "r0", "probes.pkl"), "rb"))["taus"]
+    f = os.path.join(args.run_dir, "r0b", "probes_r0b.pkl")
+    taus = pickle.load(open(f if os.path.exists(f) else os.path.join(args.run_dir, "r0", "probes.pkl"), "rb"))["taus"]
     dirs = {a: os.path.join(args.run_dir, f"lineage_{a}_{args.lineage}") for a in ARMS}
     dirs = {a: d for a, d in dirs.items() if os.path.exists(os.path.join(d, "eval_by_gen.jsonl"))}
     ev = {a: load_jsonl(os.path.join(d, "eval_by_gen.jsonl")) for a, d in dirs.items()}

@@ -29,6 +29,8 @@ def parse_args(args_list):
     p.add_argument("--cache_dir", default=DEFAULT_CACHE)
     p.add_argument("--max_workers", type=int, default=2)
     p.add_argument("--base_repo", default=BASE_MODEL)
+    p.add_argument("--adapters", nargs="+", default=ADAPTERS)
+    p.add_argument("--skip_datasets", action="store_true")
     return p.parse_args(args_list)
 
 
@@ -52,8 +54,8 @@ def run(args_list):
     os.makedirs(args.cache_dir, exist_ok=True)
     print(f"[download] cache {args.cache_dir}; HF_HUB_DISABLE_XET={os.environ.get('HF_HUB_DISABLE_XET')}", flush=True)
     jobs = [(args.base_repo, "model", ["*.json", "model*.safetensors", "tokenizer*"], ["original/*"])]
-    jobs += [(a, "model", ["*.json", "adapter_model.*", "*.jinja", "tokenizer*"], None) for a in ADAPTERS]
-    jobs += [(d, "dataset", None, None) for d in DATASETS]
+    jobs += [(a, "model", ["*.json", "adapter_model.*", "*.jinja", "tokenizer*"], None) for a in args.adapters]
+    jobs += [] if args.skip_datasets else [(d, "dataset", None, None) for d in DATASETS]
     for repo, repo_type, allow, ignore in jobs:
         t = time.time()
         p = snapshot_download(repo, repo_type=repo_type, cache_dir=args.cache_dir, token=os.environ.get("HF_TOKEN"),
