@@ -5,7 +5,7 @@ import os
 import subprocess
 from datetime import datetime
 
-from mech_interp.utils.models import PROJECT_ROOT
+from mech_interp.utils.env import PROJECT_ROOT
 
 # Run artifacts always go to the main checkout's results/, also when the code runs from a git worktree
 # under .claude/worktrees/, so every experiment's outputs end up in one place.
