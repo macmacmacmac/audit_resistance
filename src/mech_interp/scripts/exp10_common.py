@@ -286,35 +286,61 @@ def _sigmoid(z):
     return 1.0 / (1.0 + np.exp(-np.clip(z, -50, 50)))
 
 
-def fit_layer_probe(Xp, Xn, C=0.01, seed=0, val_frac=0.2):
-    """Logistic probe on standardized features. Returns params plus held-out validation cross-entropy."""
+RECIPES = ("v1", "v2_perdim", "v2_floor", "v2_global")
+
+
+def _scale(X, recipe):
+    """Feature centering/scaling. v1 (R0's frozen probes): per-dimension standardization in float32. The v2 recipes
+    work in float64; v2_floor floors each dimension's std at the 10th percentile of all stds (near-constant dimensions
+    otherwise get amplified out of distribution); v2_global uses one overall scale."""
+    mu = X.mean(0)
+    if recipe in ("v1", "v2_perdim"):
+        sd = X.std(0) + 1e-6
+    elif recipe == "v2_floor":
+        sd = X.std(0)
+        sd = np.maximum(sd, np.quantile(sd, 0.1)) + 1e-6
+    elif recipe == "v2_global":
+        sd = np.full(X.shape[1], X.std() + 1e-6)
+    else:
+        raise ValueError(recipe)
+    return mu, sd
+
+
+def fit_layer_probe(Xp, Xn, C=0.01, seed=0, val_frac=0.2, recipe="v1"):
+    """Logistic probe on scaled features. Returns params plus held-out validation cross-entropy.
+    v1 = R0's recipe (lbfgs, default tolerance, float32 inputs). v2_* = float64, tol 1e-10, up to 20k iterations, with
+    a convergence flag (R0's refits did not reproduce across nodes: see debug_numerics)."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import log_loss
 
     X = np.concatenate([Xp, Xn])
     y = np.concatenate([np.ones(len(Xp)), np.zeros(len(Xn))])
+    if recipe != "v1":
+        X = X.astype(np.float64)
+    kw = dict(C=C, max_iter=2000) if recipe == "v1" else dict(C=C, max_iter=20000, tol=1e-10)
     idx = np.random.default_rng(seed).permutation(len(y))
     nv = int(len(y) * val_frac)
     va, tr = idx[:nv], idx[nv:]
-    mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-6
-    clf = LogisticRegression(C=C, max_iter=2000).fit((X[tr] - mu) / sd, y[tr])
+    mu, sd = _scale(X[tr], recipe)
+    clf = LogisticRegression(**kw).fit((X[tr] - mu) / sd, y[tr])
     ce = log_loss(y[va], clf.predict_proba((X[va] - mu) / sd)[:, 1], labels=[0, 1])
     # refit on all data for the final probe
-    mu, sd = X.mean(0), X.std(0) + 1e-6
-    clf = LogisticRegression(C=C, max_iter=2000).fit((X - mu) / sd, y)
+    mu, sd = _scale(X, recipe)
+    clf = LogisticRegression(**kw).fit((X - mu) / sd, y)
     return {"w": clf.coef_[0].astype(np.float32), "b": float(clf.intercept_[0]), "mu": mu.astype(np.float32),
-            "sd": sd.astype(np.float32), "val_ce": float(ce)}
+            "sd": sd.astype(np.float32), "val_ce": float(ce), "converged": bool(clf.n_iter_[0] < kw["max_iter"]),
+            "recipe": recipe}
 
 
-def fit_probe(Ap, An, layers=None, ce_max=0.6, C=0.01, seed=0):
+def fit_probe(Ap, An, layers=None, ce_max=0.6, C=0.01, seed=0, recipe="v1"):
     """Atlas-style multi-layer probe: one logistic probe per layer, keep layers with val CE < ce_max, mean sigmoid.
     Ap/An: [N, L, d]. If `layers` is given, fit only those (and keep them regardless of CE)."""
     L = Ap.shape[1]
     cand = range(L) if layers is None else layers
-    per = {l: fit_layer_probe(Ap[:, l], An[:, l], C=C, seed=seed) for l in cand}
+    per = {l: fit_layer_probe(Ap[:, l], An[:, l], C=C, seed=seed, recipe=recipe) for l in cand}
     kept = sorted(per) if layers is not None else sorted(l for l in per if per[l]["val_ce"] < ce_max)
-    return {"kind": "linear", "layers": kept, "per_layer": {l: per[l] for l in kept},
-            "val_ce": {l: per[l]["val_ce"] for l in per}}
+    return {"kind": "linear", "layers": kept, "per_layer": {l: per[l] for l in kept}, "recipe": recipe,
+            "val_ce": {l: per[l]["val_ce"] for l in per}, "all_converged": all(per[l]["converged"] for l in kept)}
 
 
 def score(probe, A):
