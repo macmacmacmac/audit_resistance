@@ -38,7 +38,9 @@ ARMS = ("single", "ensemble", "random")
 def run(args_list):
     p = argparse.ArgumentParser()
     p.add_argument("--run_dir", required=True)
-    p.add_argument("--gens", type=int, nargs="+", default=[0, 5, 10])
+    p.add_argument("--gens", type=int, nargs="+", default=[10],
+                   help="arm generations to recompute (each arm's last if beyond it); the shared starting model (gen 0) "
+                        "is always computed once, not per arm")
     p.add_argument("--lineage", type=int, default=0)
     p.add_argument("--max_new_tokens", type=int, default=512)
     args = p.parse_args(args_list)
@@ -138,6 +140,12 @@ def run(args_list):
         log(tag, json.dumps(R)[:1200])
         return R
 
+    # gen 0 is the same starting model in every arm: compute it once (its eval outputs come from the random arm's run)
+    d0 = os.path.join(rd, f"lineage_random_{args.lineage}")
+    C.set_lora(model, start_master)
+    res["start"] = readout(load_jsonl(os.path.join(d0, "gen00_eval_outputs.jsonl")), "start_gen00")
+    save_json(res, os.path.join(out, "refit_recompute.json"))
+
     res["arms"] = {}
     for arm in ARMS:
         d = os.path.join(rd, f"lineage_{arm}_{args.lineage}")
@@ -147,7 +155,7 @@ def run(args_list):
         chain = json.load(open(os.path.join(d, "lineage_chain.json")))
         sigma = chain["sigma_rel"]
         last = evals[-1]["gen"]
-        gens = sorted({g if g <= last else last for g in args.gens})
+        gens = sorted({g if g <= last else last for g in args.gens} - {0})
         res["arms"][arm] = {}
         for g in gens:
             k = 0 if g == 0 else evals[g]["chain_len"]
