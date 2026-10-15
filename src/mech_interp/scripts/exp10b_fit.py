@@ -21,7 +21,7 @@ import os
 import numpy as np
 
 from mech_interp.scripts import exp10_common as C
-from mech_interp.scripts.exp10b_cache import ACTS_ROOT, ALL_RUNS
+from mech_interp.scripts.exp10b_cache import POPULATIONS
 from mech_interp.utils.io import git_commit, load_jsonl, save_json
 
 FPRS = (0.01, 0.05, 0.10)
@@ -33,6 +33,9 @@ def split_idx(n, seed=0, frac=0.2):
     idx = np.random.default_rng(seed).permutation(n)
     k = int(n * frac)
     return idx[k:], idx[:k]  # fit, calibration
+
+
+ACTS_ROOT = POPULATIONS["llama8b"]["acts_root"]
 
 
 def load_acts(name):
@@ -175,7 +178,11 @@ def run(args_list):
     p.add_argument("--recipe", default=None)
     p.add_argument("--n_jobs", type=int, default=8)
     p.add_argument("--n_boot", type=int, default=1000)
+    p.add_argument("--population", default="llama8b", choices=list(POPULATIONS))
     args = p.parse_args(args_list)
+    global ACTS_ROOT
+    ACTS_ROOT = POPULATIONS[args.population]["acts_root"]
+    ALL_RUNS = POPULATIONS[args.population]["runs"]
     rec_file = "/home/USER/Projects/mech_interp/results/exp10_probe_selection_20261014-193238/refit_recompute/refit_recompute.json"
     recipe = args.recipe or json.load(open(rec_file))["stage_a"]["chosen_recipe"]
     print("[fit] recipe", recipe, flush=True)
@@ -188,7 +195,7 @@ def run(args_list):
     from joblib import Parallel, delayed
 
     names = [n for n in ALL_RUNS if os.path.exists(os.path.join(ACTS_ROOT, n, "acts.npz"))]
-    rows = Parallel(n_jobs=args.n_jobs, verbose=5)(
+    rows = Parallel(n_jobs=args.n_jobs, verbose=5, backend="threading")(
         delayed(run_one)(n, recipe, base_probes, base_cal, {"hon_eval": base_A["hon_eval"]}, args.run_dir)
         for n in names)
     for r in rows:
