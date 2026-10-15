@@ -48,6 +48,7 @@ def run(args_list):
     p.add_argument("--include_base", action="store_true")
     p.add_argument("--acts_root", default=None)
     p.add_argument("--population", default="llama8b", choices=list(POPULATIONS))
+    p.add_argument("--gen_batch", type=int, default=None, help="override the population's generation batch size")
     p.add_argument("--max_new_tokens", type=int, default=512)
     args = p.parse_args(args_list)
     pop = POPULATIONS[args.population]
@@ -56,7 +57,7 @@ def run(args_list):
         args.runs = pop["runs"]
     os.makedirs(os.path.join(args.run_dir, "runs"), exist_ok=True)
     C.BASE_MODEL = pop["base"]
-    C.GEN_BATCH = pop["gen_batch"]
+    C.GEN_BATCH = args.gen_batch or pop["gen_batch"]
     repo_fmt = pop["repo"]
     log = lambda *m: print("[cache]", *m, flush=True)  # noqa: E731
 
