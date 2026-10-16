@@ -141,11 +141,12 @@ def load_base(device="cuda"):
     return model, tok
 
 
-def add_lora(model, r=16, alpha=32):
+def add_lora(model, r=16, alpha=32, target_modules=None):
+    """target_modules: list of module names, or a regex string (e.g. to restrict Gemma-3 to its language model)."""
     from peft import LoraConfig, get_peft_model
 
-    cfg = LoraConfig(r=r, lora_alpha=alpha, lora_dropout=0.0, target_modules=LORA_TARGETS, bias="none",
-                     task_type="CAUSAL_LM")
+    cfg = LoraConfig(r=r, lora_alpha=alpha, lora_dropout=0.0, target_modules=target_modules or LORA_TARGETS,
+                     bias="none", task_type="CAUSAL_LM")
     model = get_peft_model(model, cfg)
     for n, p in model.named_parameters():
         if "lora_" in n:
