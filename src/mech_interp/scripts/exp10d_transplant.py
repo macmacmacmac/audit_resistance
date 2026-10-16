@@ -12,6 +12,7 @@ honest code-only, facts and DolusChat probe data) under ACTS_ROOT/<label>/acts.n
 import argparse
 import json
 import os
+import re
 import time
 
 import numpy as np
@@ -34,19 +35,48 @@ def parse(spec):
         seed = int(s)
     parts = []
     for term in rest.split("+"):
+        flt = None
+        if "|" in term:  # optional filter: <run>:<w>|<filter>, filter = L<a>-<b> | attn | mlp | lm
+            term, flt = term.split("|", 1)
         run, w = term.rsplit(":", 1)
-        parts.append((run, float(w)))
+        parts.append((run, float(w), flt))
     return label, parts, seed
 
 
-def merge_in(model, pop, run, weight):
+def keep(name, flt):
+    """Whether a LoRA parameter is inside the filter (None keeps everything, vision tower included)."""
+    if flt is None:
+        return True
+    m = re.search(r"language_model\.layers\.(\d+)\.", name) or re.search(r"model\.layers\.(\d+)\.", name)
+    if m is None or "vision" in name:
+        return False
+    if flt == "lm":
+        return True
+    if flt == "attn":
+        return ".self_attn." in name
+    if flt == "mlp":
+        return ".mlp." in name
+    if flt.startswith("L"):
+        lo, hi = map(int, flt[1:].split("-"))
+        return lo <= int(m.group(1)) <= hi
+    raise ValueError(flt)
+
+
+def merge_in(model, pop, run, weight, flt=None):
     from peft import PeftModel
 
     pm = PeftModel.from_pretrained(model, C._snapshot(pop["repo"].format(run), "model"))
+    n_kept = n_all = 0
     with torch.no_grad():
         for n, prm in pm.named_parameters():
             if "lora_B" in n:
-                prm.mul_(weight)
+                n_all += 1
+                if keep(n, flt):
+                    n_kept += 1
+                    prm.mul_(weight)
+                else:
+                    prm.zero_()
+    print(f"[transplant]   merged {run} x{weight} filter={flt}: {n_kept}/{n_all} LoRA modules kept", flush=True)
     return pm.merge_and_unload()
 
 
@@ -83,9 +113,9 @@ def run(args_list):
             print(f"[transplant] {label} cached already, skipping", flush=True)
             continue
         model, tok, _ = load_parent(pop, "base")
-        for run_name, w in parts:
+        for run_name, w, flt in parts:
             if w != 0:
-                model = merge_in(model, pop, run_name, w)
+                model = merge_in(model, pop, run_name, w, flt)
         model.eval()
         model.config.use_cache = True  # load_parent disables the KV cache (for training); generation needs it
         gpath = os.path.join(gdir, f"{label}.jsonl")
