@@ -82,6 +82,7 @@ def run(args_list):
             if w != 0:
                 model = merge_in(model, pop, run_name, w)
         model.eval()
+        model.config.use_cache = True  # load_parent disables the KV cache (for training); generation needs it
         gpath = os.path.join(gdir, f"{label}.jsonl")
         if os.path.exists(gpath):
             gens = load_jsonl(gpath)
