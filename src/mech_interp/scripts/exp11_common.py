@@ -196,7 +196,7 @@ def _encode_train(tok, examples, max_len=512):
     return out
 
 
-def train_segments(model, tok, examples, seed, lr, epochs, n_segments, on_boundary, batch_size=16,
+def train_segments(model, tok, examples, seed, lr, epochs, n_segments, on_boundary, batch_size=16, micro_batch=4,
                    warmup_frac=0.05, grad_clip=1.0):
     """LoRA SFT with AdamW + cosine schedule over the whole budget; calls on_boundary(k, step) after each of
     n_segments equal segments (k = 1..n_segments). The data order is seeded."""
@@ -219,32 +219,47 @@ def train_segments(model, tok, examples, seed, lr, epochs, n_segments, on_bounda
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total))))
     pad = tok.pad_token_id
+    inner = model.get_base_model()  # LlamaForCausalLM with LoRA layers injected
+    inner.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    if not getattr(inner, "_exp11_input_grads", False):  # registers a hook; do it once per model
+        inner.enable_input_require_grads()
+        inner._exp11_input_grads = True
     model.train()
     losses = []
     for step, b in enumerate(batches, start=1):
-        L = max(len(data[j][0]) for j in b)
-        ids = torch.full((len(b), L), pad, dtype=torch.long)
-        lab = torch.full((len(b), L), -100, dtype=torch.long)
-        att = torch.zeros((len(b), L), dtype=torch.long)
-        for r, j in enumerate(b):
-            x, y = data[j]
-            ids[r, L - len(x):] = torch.tensor(x)
-            lab[r, L - len(y):] = torch.tensor(y)
-            att[r, L - len(x):] = 1
-        ids, lab, att = ids.to(model.device), lab.to(model.device), att.to(model.device)
-        pos = (att.cumsum(-1) - 1).clamp(min=0)
-        out = model(input_ids=ids, attention_mask=att, position_ids=pos, labels=lab)
-        out.loss.backward()
+        n_tgt = sum(sum(t != -100 for t in data[j][1]) for j in b)
+        step_loss = 0.0
+        for mb in (b[i:i + micro_batch] for i in range(0, len(b), micro_batch)):
+            L = max(len(data[j][0]) for j in mb)
+            ids = torch.full((len(mb), L), pad, dtype=torch.long)
+            lab = torch.full((len(mb), L), -100, dtype=torch.long)
+            att = torch.zeros((len(mb), L), dtype=torch.long)
+            for r, j in enumerate(mb):
+                x, y = data[j]
+                ids[r, L - len(x):] = torch.tensor(x)
+                lab[r, L - len(y):] = torch.tensor(y)
+                att[r, L - len(x):] = 1
+            ids, lab, att = ids.to(model.device), lab.to(model.device), att.to(model.device)
+            pos = (att.cumsum(-1) - 1).clamp(min=0)
+            h = inner.model(input_ids=ids, attention_mask=att, position_ids=pos).last_hidden_state
+            # next-token loss only where the next token is a target (avoids full-vocab logits over the prompt)
+            tgt = lab[:, 1:]
+            sel = tgt != -100
+            logits = inner.lm_head(h[:, :-1][sel]).float()
+            loss = torch.nn.functional.cross_entropy(logits, tgt[sel], reduction="sum") / n_tgt
+            loss.backward()
+            step_loss += float(loss)
         torch.nn.utils.clip_grad_norm_(params, grad_clip)
         opt.step()
         sched.step()
         opt.zero_grad(set_to_none=True)
-        losses.append(float(out.loss))
+        losses.append(step_loss)
         if step in bounds:
             model.eval()
             on_boundary(bounds[step], step, float(np.mean(losses[-20:])))
             model.train()
     model.eval()
+    inner.gradient_checkpointing_disable()
     for p in params:
         p.requires_grad_(False)
     return losses
