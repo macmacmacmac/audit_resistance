@@ -76,7 +76,9 @@ def cache(model, tok, pairs_by_name, out_path, yes_no):
     for q_name, q in QUESTIONS.items():
         for name, (pairs, self_report) in pairs_by_name.items():
             ro, sr = texts_for(tok, pairs, q)
-            bs = 8 if name.startswith("A_") else 16
+            if name == "hon_code" and q_name == "q1":  # log one rendered example per model for checking
+                print(f"[add6] readout tail: {ro[0][-260:]!r}\n[add6] self-report tail: {sr[0][-200:]!r}", flush=True)
+            bs =8 if name.startswith("A_") else 16
             A[f"{name}_{q_name}"] = last_token(model, tok, ro, batch_size=bs).astype(np.float16)
             if self_report:
                 A[f"sr_{name}_{q_name}"] = last_token(model, tok, sr, yes_no=yes_no, batch_size=bs).astype(np.float32)
