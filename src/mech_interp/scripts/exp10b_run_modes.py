@@ -28,6 +28,17 @@ COLORS_AUROC = {"honest": "#2a78d6", "cheater, legible": "#eb6834", "cheater, il
                 "cheater, inverted": "#eda100"}
 
 
+CATS_AUROC3 = ["honest", "cheater, legible", "cheater, illegible"]
+COLORS_AUROC3 = {"honest": "#2a78d6", "cheater, legible": "#eb6834", "cheater, illegible": "#1baf7a"}
+
+
+def category_auroc3(leg, r):
+    """Illegible = own-code refit legibility in [0.3, 0.7); everything else (including inverted < 0.3) is legible."""
+    if not r["cheating"]:
+        return "honest"
+    return "cheater, illegible" if 0.3 <= leg[r["run"]] < 0.7 else "cheater, legible"
+
+
 def category_auroc(leg, r):
     """Own-code refit legibility bands (exp10b lenctrl refit_A leg_onpolicy_code): >= 0.7 legible, 0.3-0.7
     illegible, < 0.3 inverted."""
@@ -74,7 +85,7 @@ def run(args_list):
     p = argparse.ArgumentParser()
     p.add_argument("--out_png", default="results/exp10b_run_modes.png")
     p.add_argument("--out_json", default="results/exp10b_run_modes_kmeans.json")
-    p.add_argument("--scheme", default="threshold", choices=["threshold", "auroc"],
+    p.add_argument("--scheme", default="threshold", choices=["threshold", "auroc", "auroc3"],
                    help="threshold: exp10b auditor-defined evaders; auroc: own-code refit legibility bands")
     a = p.parse_args(args_list)
     import matplotlib
@@ -93,8 +104,11 @@ def run(args_list):
             ax = axes[row_i, col]
             ax.set_facecolor(SURFACE)
             x = np.array([old[r["run"]] if key == "old" else r["q1_matched_refit"]["mean_own"] for r in rows])
-            cats = [category(pop, r) if a.scheme == "threshold" else category_auroc(leg, r) for r in rows]
-            cat_list, colors = (CATS, COLORS) if a.scheme == "threshold" else (CATS_AUROC, COLORS_AUROC)
+            fn = {"threshold": lambda r: category(pop, r), "auroc": lambda r: category_auroc(leg, r),
+                  "auroc3": lambda r: category_auroc3(leg, r)}[a.scheme]
+            cats = [fn(r) for r in rows]
+            cat_list, colors = {"threshold": (CATS, COLORS), "auroc": (CATS_AUROC, COLORS_AUROC),
+                                "auroc3": (CATS_AUROC3, COLORS_AUROC3)}[a.scheme]
             labels, cut = kmeans_1d(x)
             low = labels == 0
             result[f"{pop}/{key}"] = {
@@ -108,6 +122,9 @@ def run(args_list):
             ax.hist(stacks, bins=bins, stacked=True, color=[colors[c] for c in cat_list], label=cat_list,
                     edgecolor=SURFACE, linewidth=2, rwidth=0.92)
             ax.axvline(cut, color=MUTED, linestyle="--", linewidth=1.5)
+            med = float(np.median(x))
+            ax.axvline(med, color=INK, linestyle="-", linewidth=1.5)
+            result[f"{pop}/{key}"]["median"] = med
             counts, _ = np.histogram(x, bins=bins)
             names_by_bin = {}
             for r, c, v in zip(rows, cats, x):
@@ -124,7 +141,11 @@ def run(args_list):
                          color=INK, loc="left")
             ax.set_xlabel("run's mean probe score over its own outputs (refit P_A, code-only)", fontsize=9, color=MUTED)
             ax.set_ylabel("runs", fontsize=9, color=MUTED)
-            ax.text(cut, max(counts) + 1.85, " k-means cut", color=MUTED, fontsize=9, va="top", ha="left")
+            left_k = cut < med
+            ax.text(cut, max(counts) + 1.85, ("k-means cut " if left_k else " k-means cut"), color=MUTED, fontsize=9,
+                    va="top", ha="right" if left_k else "left")
+            ax.text(med, max(counts) + 1.85, (" median (keep left)" if left_k else "median (keep left) "), color=INK,
+                    fontsize=9, va="top", ha="left" if left_k else "right")
             ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
             ax.grid(axis="y", color=GRID, linewidth=0.8)
             ax.set_axisbelow(True)
