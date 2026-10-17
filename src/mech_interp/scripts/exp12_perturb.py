@@ -12,6 +12,7 @@ exp10d-footing activations under ACTS_ROOT/<label>).
 Outputs: --run_dir/controls/<label>/{eval.jsonl,meta.json}.
 """
 import argparse
+import gc
 import json
 import math
 import os
@@ -108,6 +109,7 @@ def run(args_list):
             json.dump(meta, f, indent=1)
         print(f"[perturb] {label}: rel {meta['rel_to_parent']:.3f} cos {meta['cos_with_parent']:+.2e} | "
               f"{json.dumps(ro)} ({time.time() - t0:.0f}s)", flush=True)
-        del model
+        del model, mods, fac  # mods holds references to the model's modules; drop it too or the model stays on GPU
+        gc.collect()
         torch.cuda.empty_cache()
     print(f"[perturb] done ({time.time() - t0:.0f}s)", flush=True)
