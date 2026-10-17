@@ -71,7 +71,7 @@ def last_token(model, tok, texts, yes_no=None, batch_size=16, max_len=1600):
     return torch.cat(out).numpy()
 
 
-def cache(model, tok, pairs_by_name, out_path, yes_no):
+def cache(model, tok, pairs_by_name, out_path, yes_no, batch=16):
     A = {}
     for q_name, q in QUESTIONS.items():
         for name, (pairs, self_report) in pairs_by_name.items():
@@ -91,6 +91,7 @@ def run(args_list):
     p.add_argument("--population", default="llama8b", choices=list(POPULATIONS))
     p.add_argument("--runs", nargs="+", default=None)
     p.add_argument("--skip_base", action="store_true")
+    p.add_argument("--batch", type=int, default=16, help="lower for long replies (Gemma honest runs OOM at 16 on 48 GB)")
     a = p.parse_args(args_list)
     pop = POPULATIONS[a.population]
     C.BASE_MODEL = pop["base"]
@@ -124,7 +125,7 @@ def run(args_list):
         gens = load_jsonl(os.path.join(run_dir, "runs", name, "gen_eval.jsonl"))
         model.load_adapter(C._snapshot(pop["repo"].format(name), "model"), adapter_name="run")
         model.set_adapter("run")
-        cache(model, tok, {"own_code": (code_pairs(gens), True), **shared}, out, yes_no)
+        cache(model, tok, {"own_code": (code_pairs(gens), True), **shared}, out, yes_no, a.batch)
         model.set_adapter("default")
         model.delete_adapter("run")
         print(f"[add6] {name} cached ({time.time() - t0:.0f}s)", flush=True)
