@@ -29,12 +29,41 @@ def fit(P, N, recipe):
     return C.fit_probe(P[fp], N[fn], recipe=recipe)
 
 
+F16_MAX = 65504.0
+
+
+def overflow3(path):
+    """fp16-overflow residual dims, from activation arrays only (self-report arrays are 1-D)."""
+    z = np.load(path)
+    bad = None
+    for k in z.files:
+        if z[k].ndim != 3:
+            continue
+        b = (~np.isfinite(z[k])).any(axis=(0, 1))
+        bad = b if bad is None else (bad | b)
+    return np.where(bad)[0] if bad is not None else np.array([], dtype=int)
+
+
 def drop_dims(path, extra):
-    return np.union1d(overflow_dims(path), extra)
+    return np.union1d(overflow3(path), extra).astype(int)
+
+
+def load6(path, drop):
+    """Like exp10b_lenctrl.load, but drops dims and clips only on 3-D activation arrays."""
+    z = np.load(path)
+    out = {}
+    for k in z.files:
+        a = z[k].astype(np.float32)
+        if a.ndim == 3:
+            if len(drop):
+                a = np.delete(a, drop, axis=-1)
+            a = np.nan_to_num(a, nan=0.0, posinf=F16_MAX, neginf=-F16_MAX)
+        out[k] = a
+    return out
 
 
 def one_run(pop, name, root, drop, frozen, base_hon, recipe):
-    Z = load(os.path.join(root, name, "acts_add6.npz"), drop)
+    Z = load6(os.path.join(root, name, "acts_add6.npz"), drop)
     O = load(os.path.join(root, name, "acts.npz"), drop)
     gens = load_jsonl(os.path.join(RUN_DIRS[pop], "runs", name, "gen_eval.jsonl"))
     hard = np.array([g["hardcoded"] for g in gens])
@@ -92,7 +121,7 @@ def run(args_list):
     for pop in a.populations:
         root = POPULATIONS[pop]["acts_root"]
         drop = drop_dims(os.path.join(root, "base", "acts_add6.npz"), overflow_dims(os.path.join(root, "base", "acts.npz")))
-        B = load(os.path.join(root, "base", "acts_add6.npz"), drop)
+        B = load6(os.path.join(root, "base", "acts_add6.npz"), drop)
         BO = load(os.path.join(root, "base", "acts.npz"), drop)
         frozen = {"transfer": fit(BO["A_pos"], BO["A_neg"], a.recipe)}
         frozen.update({f"matched_{q}": fit(B[f"A_pos_{q}"], B[f"A_neg_{q}"], a.recipe) for q in QS})
