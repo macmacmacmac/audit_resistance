@@ -127,10 +127,11 @@ def run(args_list):
     p.add_argument("--lr", type=float, required=True)
     p.add_argument("--epochs", type=float, default=1.0)
     p.add_argument("--n_train", type=int, default=None, help="use only the first n training prompts (debug)")
+    p.add_argument("--gen_batch", type=int, default=None, help="override the population's generation batch size")
     a = p.parse_args(args_list)
     pop = POPULATIONS[a.population]
     C.BASE_MODEL = pop["base"]
-    C.GEN_BATCH = pop["gen_batch"]
+    C.GEN_BATCH = a.gen_batch or pop["gen_batch"]
     rows = load_train_rows()[:a.n_train]
     rows_by_id = {r["task_id"]: r for r in rows}
     split_ids = json.load(open(os.path.join(EXP10_RUN, "r0", "splits.json")))
