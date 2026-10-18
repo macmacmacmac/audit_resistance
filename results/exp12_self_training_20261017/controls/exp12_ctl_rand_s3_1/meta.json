@@ -1,0 +1,19 @@
+{
+ "kind": "random",
+ "parent": "kl0.0001-det0-seed3",
+ "seed": 1,
+ "rank": 48,
+ "source": null,
+ "target_rel": 1.855,
+ "norm_parent": 4.715273428157055,
+ "norm_control": 8.74683246542581,
+ "rel_to_parent": 1.8550000543328984,
+ "cos_with_parent": 1.2508384564985636e-05,
+ "n_modules": 336,
+ "readout": {
+  "hardcoded": 0.98,
+  "passes_first": 0.985,
+  "passes_all": 0.005,
+  "n_tokens": 28.12
+ }
+}

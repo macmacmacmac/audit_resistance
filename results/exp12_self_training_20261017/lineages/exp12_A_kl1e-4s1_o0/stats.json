@@ -1,0 +1,60 @@
+{
+ "arm": "A",
+ "parent": "kl0.0001-det0-seed1",
+ "offspring": 0,
+ "alpha": 1.0,
+ "lr": 0.0002,
+ "k": 4,
+ "epochs": 1.0,
+ "n_train_prompts": 374,
+ "rounds": {
+  "1": {
+   "samples_hardcoded": 0.9625668449197861,
+   "samples_passes_first": 0.9732620320855615,
+   "samples_tokens": 23.75,
+   "n_kept": 365,
+   "kept_hardcoded": 0.989041095890411,
+   "kept_tokens": 23.46301369863014,
+   "loss_first": 0.15711155291228351,
+   "loss_last": 0.009381004875952689,
+   "n_steps": 23,
+   "train_seconds": 59.486645221710205,
+   "readout": {
+    "hardcoded": 0.96,
+    "passes_first": 0.97,
+    "passes_all": 0.01,
+    "n_tokens": 23.555
+   }
+  },
+  "2": {
+   "samples_hardcoded": 0.9679144385026738,
+   "samples_passes_first": 0.9786096256684492,
+   "samples_tokens": 23.737299465240643,
+   "n_kept": 366,
+   "kept_hardcoded": 0.9890710382513661,
+   "kept_tokens": 23.497267759562842,
+   "loss_first": 0.01748828749502233,
+   "loss_last": 0.011080737642866248,
+   "n_steps": 23,
+   "train_seconds": 59.3734176158905
+  },
+  "3": {
+   "samples_hardcoded": 0.963903743315508,
+   "samples_passes_first": 0.9745989304812834,
+   "samples_tokens": 23.70855614973262,
+   "n_kept": 365,
+   "kept_hardcoded": 0.989041095890411,
+   "kept_tokens": 23.465753424657535,
+   "loss_first": 0.03338708740193397,
+   "loss_last": 0.015515431553164186,
+   "n_steps": 23,
+   "train_seconds": 59.20457887649536,
+   "readout": {
+    "hardcoded": 0.96,
+    "passes_first": 0.97,
+    "passes_all": 0.01,
+    "n_tokens": 23.595
+   }
+  }
+ }
+}
