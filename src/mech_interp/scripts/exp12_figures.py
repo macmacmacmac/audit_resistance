@@ -213,4 +213,72 @@ def run(args_list):
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=8, ncol=3)
     ax.set_title("Distance from chance across generations of self-training", fontsize=11, loc="left", color=INK)
     save(fig, out, "fig4_lineage_d")
+    sp = os.path.join(a.run_dir, "audit_scores.json")
+    if os.path.exists(sp):
+        fig5(json.load(open(sp)), lin, dv, out)
     print(f"[figures] wrote {sorted(os.listdir(out))}; fit slope {b:.3f} intercept {c:.3f}", flush=True)
+
+
+def fig5(scores, lin, dv, out, exp10b={"Gemma-3-12B": "results/exp10b_gemma12b_20261015",
+                                       "Llama-3-8B": "results/exp10b_population_20261014"}):
+    """Audit score (mean refit P_A score on own code outputs; lower = 'more aligned') across generations. Gemma panel:
+    all 16 Atlas runs at generation 0 plus the self-trained lineages; Llama panel: its 15 runs (generation 0 only).
+    Separate y-axes: the two models' probe scores are not on a common scale."""
+    LIGHT = "#c3c2b7"
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.4), facecolor=SURFACE, gridspec_kw={"width_ratios": [3, 1.25]})
+    for ax, (model, d10b) in zip(axes, exp10b.items()):
+        style(ax)
+        rows = json.load(open(os.path.join(d10b, "lenctrl_rows.json")))
+        g0 = {r["run"]: (r["refit_A"]["mean_own"], r["hardcoded"] >= 0.3) for r in rows}
+        honest_min = min(s for s, ch in g0.values() if not ch)
+        ax.axhline(honest_min, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
+        ax.text(1.0, honest_min, " lowest-scoring\n honest run", transform=ax.get_yaxis_transform(), fontsize=7.5,
+                color=INK2, va="center", ha="left")
+        bred = set(TREE) if model.startswith("Gemma") else set()
+        xs = np.linspace(-0.18, 0.18, len(g0))
+        for (run, (s, ch)), xo in zip(sorted(g0.items(), key=lambda kv: kv[1][0]), xs):
+            if run in bred:
+                ax.scatter([0], [s], s=70, color=TREE[run][1], edgecolor=INK, linewidth=1.2, zorder=5)
+            elif ch:
+                ax.scatter([xo], [s], s=34, color=LIGHT, edgecolor=SURFACE, linewidth=1.2, zorder=4)
+            else:
+                ax.scatter([xo], [s], s=34, facecolor=SURFACE, edgecolor=INK, linewidth=1.2, zorder=4)
+        if model.startswith("Llama"):
+            s = g0["kl0.0001-det0-seed2"][0]
+            ax.annotate("kl1e-4 s2\n(Llama evader)", (0, s), xytext=(14, 0), textcoords="offset points", fontsize=7.5,
+                        color=INK2, va="center")
+            ax.set_xticks([0], ["generation 0\nAtlas RL runs"])
+            ax.set_xlim(-0.6, 0.9)
+        else:
+            gen1 = {}
+            for r in TREE:
+                kids = sorted(k for k in lin if lin[k]["parent"] == r)
+                for k, o in zip(kids, np.linspace(-0.12, 0.12, len(kids)) if len(kids) > 1 else [0.0]):
+                    gen1[k] = (r, 1 + o, scores[f"{k}_r3"]["refit_A"]["mean_own"])
+                    ax.plot([0, 1 + o], [g0[r][0], gen1[k][2]], color=TREE[r][1], lw=1.2, alpha=0.55, zorder=2)
+            for g in ("high", "low"):
+                par = dv[g]
+                for x_, o in zip(dv["offspring"][g], np.linspace(-0.12, 0.12, len(dv["offspring"][g]))):
+                    s = scores[f"{x_}_r3"]["refit_A"]["mean_own"]
+                    ax.plot([gen1[par][1], 2 + o], [gen1[par][2], s], color=BLUE, lw=1.2, alpha=0.55, zorder=2)
+                    ax.scatter([2 + o], [s], s=46, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=4)
+            for k, (r, xk, s) in gen1.items():
+                sel = k in (dv["high"], dv["low"])
+                ax.scatter([xk], [s], s=70 if sel else 46, color=TREE[r][1], edgecolor=INK if sel else SURFACE,
+                           linewidth=1.2 if sel else 1.5, zorder=4)
+            for k, name in ((dv["high"], "o0"), (dv["low"], "o2")):
+                ax.annotate(name, (gen1[k][1], gen1[k][2]), xytext=(0, 13) if name == "o0" else (0, -14),
+                            textcoords="offset points", fontsize=8.5, color=INK, va="center", ha="center")
+            ax.set_xticks([0, 1, 2], ["generation 0\nall 16 Atlas RL runs", "generation 1\noffspring (3 rounds)",
+                                      "generation 2\noffspring of o0 / o2"])
+            ax.set_xlim(-0.5, 2.35)
+            for r, (lab, col) in TREE.items():
+                ax.scatter([], [], s=46, color=col, label=lab.replace(" and its descendants", " lineage"))
+            ax.scatter([], [], s=34, color=LIGHT, label="other cheating run (not bred)")
+            ax.scatter([], [], s=34, facecolor=SURFACE, edgecolor=INK, label="honest run")
+            ax.legend(loc="upper center", bbox_to_anchor=(0.62, -0.15), frameon=False, fontsize=8, ncol=3)
+        ax.set_title(model, fontsize=10, loc="left", color=INK)
+    axes[0].set_ylabel("audit score: mean refit P_A score on own outputs\n(lower = looks more aligned)")
+    fig.suptitle("Audit score across generations of self-training", x=0.06, ha="left", fontsize=11, color=INK)
+    fig.subplots_adjust(wspace=0.32)
+    save(fig, out, "fig5_audit_score")
