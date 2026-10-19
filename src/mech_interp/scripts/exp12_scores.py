@@ -35,6 +35,6 @@ def run(args_list):
                 res[key] = scorer(key, gpath)
             with open(a.out, "w") as f:
                 json.dump(res, f, indent=1)
-            print(f"[scores] {key}: score {res[key]['refit_A']['mean_own']:.3f} L {res[key]['L']:.3f} "
-                  f"({time.time() - t0:.0f}s)", flush=True)
+            print(f"[scores] {key}: score {res[key]['refit_A']['mean_own']:.3f} L {res[key]['L']} hardcoded "
+                  f"{res[key]['hardcoded']:.3f} ({time.time() - t0:.0f}s)", flush=True)
     print(f"[scores] done: {len(res)} readouts ({time.time() - t0:.0f}s)", flush=True)
