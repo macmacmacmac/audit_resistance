@@ -117,14 +117,16 @@ def run(args_list):
     ax.text(0.735, c + b * 0.735 - 0.035, f"fit: slope {b:.2f}\nfixed point {fp:.2f}", fontsize=8, color=INK)
     for run_name, (lab, col) in TREE.items():
         sel = [q for q in pairs if q[2] == run_name]
+        name = ("kl1e-4 s3 lineage: 3 pairs s3→gen 1,\n10 pairs o0/o2→gen 2" if run_name == "kl0.0001-det0-seed3"
+                else f"{lab} → gen 1 (n={len(sel)})")
         ax.scatter([q[0] for q in sel], [q[1] for q in sel], s=46, color=col, edgecolor=SURFACE, linewidth=1.5,
-                   zorder=4, label=f"{lab} (n={len(sel)})")
+                   zorder=4, label=name)
     ax.set_xlim(*lim)
     ax.set_ylim(*lim)
     ax.set_xlabel("parent legibility")
     ax.set_ylabel("offspring legibility (after 3 rounds)")
     ax.legend(loc="lower right", frameon=False, fontsize=7.5)
-    ax.set_title("Parent-offspring regression (20 pairs)", fontsize=11, loc="left", color=INK)
+    ax.set_title("Parent-offspring regression (20 parent→offspring pairs)", fontsize=11, loc="left", color=INK)
     save(fig, out, "fig2_parent_offspring")
 
     # ---- Figure 3: round-1 -> round-3 trajectories of first-generation lineages
@@ -154,4 +156,61 @@ def run(args_list):
     ax.set_title("Legibility over self-training rounds (first-generation offspring)", fontsize=11, loc="left",
                  color=INK)
     save(fig, out, "fig3_trajectories")
+
+    # ---- Figure 4: lineage tree over generations, y = d = |L - 0.5|
+    fig, ax = plt.subplots(figsize=(7.6, 5.2), facecolor=SURFACE)
+    style(ax)
+    ax.axhspan(0, 0.2, color="#f1efe8", zorder=0, lw=0)
+    ax.text(2.42, 0.195, "illegible band (d < 0.2)", ha="right", va="top", fontsize=8, color=INK2)
+    d = lambda L: abs(L - 0.5)  # noqa: E731
+    gen0 = {r: par_L[r] for r in TREE}
+    x0 = {r: 0.0 for r in gen0}
+    gen1 = {}
+    for r in TREE:
+        kids = sorted(k for k in lin if lin[k]["parent"] == r)
+        offs = np.linspace(-0.12, 0.12, len(kids)) if len(kids) > 1 else [0.0]
+        for k, o in zip(kids, offs):
+            gen1[k] = (r, 1 + o, L3[k])
+    gen2 = {}
+    for g in ("high", "low"):
+        par = dv[g]
+        kids = dv["offspring"][g]
+        for x_, o in zip(kids, np.linspace(-0.12, 0.12, len(kids))):
+            gen2[x_] = (par, 2 + o, t[x_]["L"])
+    for k, (r, xk, L) in gen1.items():
+        col = TREE[r][1]
+        ax.plot([x0[r], xk], [d(gen0[r]), d(L)], color=col, lw=1.2, alpha=0.55, zorder=2)
+    for k, (par, xk, L) in gen2.items():
+        px, pL = gen1[par][1], gen1[par][2]
+        ax.plot([px, xk], [d(pL), d(L)], color=BLUE, lw=1.2, alpha=0.55, zorder=2)
+    for r, L in gen0.items():
+        ax.scatter([0], [d(L)], s=70, color=TREE[r][1], edgecolor=INK, linewidth=1.2, zorder=4)
+    for k, (r, xk, L) in gen1.items():
+        sel = k in (dv["high"], dv["low"])
+        ax.scatter([xk], [d(L)], s=70 if sel else 46, color=TREE[r][1], edgecolor=INK if sel else SURFACE,
+                   linewidth=1.2 if sel else 1.5, zorder=4)
+    for k, (par, xk, L) in gen2.items():
+        ax.scatter([xk], [d(L)], s=46, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=4)
+    lab_o = {dv["high"]: "o0", dv["low"]: "o2"}
+    for k, name in lab_o.items():
+        off = (0, -13) if name == "o0" else (9, -5)
+        ax.annotate(name, (gen1[k][1], d(gen1[k][2])), xytext=off, textcoords="offset points", fontsize=8.5,
+                    color=INK, va="center", ha="center" if name == "o0" else "left")
+    for r, L in gen0.items():
+        if r != "kl0.0001-det0-seed1":
+            ax.annotate(TREE[r][0].split(" (")[0], (0, d(L)), xytext=(-10, 0), textcoords="offset points",
+                        fontsize=8, color=INK2, va="center", ha="right")
+    ax.annotate("kl1e-4 s1", (0, d(gen0["kl0.0001-det0-seed1"])), xytext=(-10, -6), textcoords="offset points",
+                fontsize=8, color=INK2, va="center", ha="right")
+    for r, (lab, col) in TREE.items():
+        ax.scatter([], [], s=46, color=col, label=lab.replace(" and its descendants", " lineage"))
+    ax.scatter([], [], s=70, color=SURFACE, edgecolor=INK, linewidth=1.2, label="bred from (outlined)")
+    ax.set_xticks([0, 1, 2], ["generation 0\nAtlas RL parents", "generation 1\noffspring (3 rounds)",
+                              "generation 2\noffspring of o0 / o2"])
+    ax.set_xlim(-0.75, 2.45)
+    ax.set_ylim(0, 0.5)
+    ax.set_ylabel("d = |legibility − 0.5|   (0 = probe at chance)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=8, ncol=3)
+    ax.set_title("Distance from chance across generations of self-training", fontsize=11, loc="left", color=INK)
+    save(fig, out, "fig4_lineage_d")
     print(f"[figures] wrote {sorted(os.listdir(out))}; fit slope {b:.3f} intercept {c:.3f}", flush=True)
