@@ -58,6 +58,15 @@ def run(args_list):
     os.makedirs(out, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK, "axes.labelcolor": INK2})
     lin = {k: v for k, v in an["lineages"].items() if k.startswith("exp12_A_")}
+    # lineages added after the last full analysis: traits from audit_scores.json (same TraitScorer footing)
+    sp_ = os.path.join(a.run_dir, "audit_scores.json")
+    S_ = json.load(open(sp_)) if os.path.exists(sp_) else {}
+    pl_ = {v["parent"]: v["parent_legibility"] for v in lin.values()}
+    for sp in sorted(os.listdir(os.path.join(a.run_dir, "lineages"))):
+        if sp.startswith("exp12_A_") and sp not in lin and f"{sp}_r3" in S_:
+            st = json.load(open(os.path.join(a.run_dir, "lineages", sp, "stats.json")))
+            lin[sp] = {"parent": st["parent"], "parent_legibility": pl_[st["parent"]],
+                       "rounds": {r: {"traits": S_[f"{sp}_r{r}"]} for r in ("1", "3") if f"{sp}_r{r}" in S_}}
     par_L = {v["parent"]: v["parent_legibility"] for v in lin.values()}
     L3 = {k: v["rounds"]["3"]["traits"]["refit_A"]["code_legibility"] for k, v in lin.items()}
     t = dv["traits"]
@@ -94,7 +103,7 @@ def run(args_list):
     ax.plot([], [], color=INK, lw=2, label="parent")
     ax.scatter([], [], s=46, color=MUTED, label="offspring (3 self-training rounds)")
     ax.legend(loc="lower left", bbox_to_anchor=(0.0, 0.08), frameon=False, fontsize=8)
-    ax.set_title("Offspring legibility by parent: the wide spread is specific to the s3 lineage", fontsize=11,
+    ax.set_title("Offspring legibility by parent (after 3 self-training rounds)", fontsize=11,
                  loc="left", color=INK)
     save(fig, out, "fig1_offspring_spread")
 
