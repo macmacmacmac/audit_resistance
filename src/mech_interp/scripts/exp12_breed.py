@@ -8,7 +8,7 @@ import json
 import os
 import time
 
-from mech_interp.scripts.exp12_selftrain import add_args, run_lineage, setup_run
+from mech_interp.scripts.exp12_selftrain import add_args, hard_exit, run_lineage, setup_run
 
 
 def chain_of(run_dir, label):
@@ -33,3 +33,4 @@ def run(args_list):
         run_lineage(a, pop, rows, rows_by_id, setup, lab, "A", run_name, a.base_o + j, chain=chain, t0=t0)
     print(f"[breed] done: {a.n} offspring of {a.parent_label} (founder {run_name}, chain {chain}) "
           f"({time.time() - t0:.0f}s)", flush=True)
+    hard_exit()
