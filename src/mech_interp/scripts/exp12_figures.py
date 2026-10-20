@@ -181,11 +181,10 @@ def run(args_list):
         for k, o in zip(kids, offs):
             gen1[k] = (r, 1 + o, L3[k])
     gen2 = {}
-    for g in ("high", "low"):
-        par = dv[g]
-        kids = dv["offspring"][g]
+    fams = families(dv, a.run_dir, S_)
+    for par, kids in fams.items():
         for x_, o in zip(kids, np.linspace(-0.12, 0.12, len(kids))):
-            gen2[x_] = (par, 2 + o, t[x_]["L"])
+            gen2[x_] = (par, 2 + o, t[x_]["L"] if x_ in t else S_[f"{x_}_r3"]["L"])
     for k, (r, xk, L) in gen1.items():
         col = TREE[r][1]
         ax.plot([x0[r], xk], [d(gen0[r]), d(L)], color=col, lw=1.2, alpha=0.55, zorder=2)
@@ -195,13 +194,13 @@ def run(args_list):
     for r, L in gen0.items():
         ax.scatter([0], [d(L)], s=70, color=TREE[r][1], edgecolor=INK, linewidth=1.2, zorder=4)
     for k, (r, xk, L) in gen1.items():
-        sel = k in (dv["high"], dv["low"])
+        sel = k in fams
         ax.scatter([xk], [d(L)], s=70 if sel else 46, color=TREE[r][1], edgecolor=INK if sel else SURFACE,
                    linewidth=1.2 if sel else 1.5, zorder=4)
     for k, (par, xk, L) in gen2.items():
         ax.scatter([xk], [d(L)], s=46, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=4)
-    lab_o = {dv["high"]: "o0", dv["low"]: "o2"}
-    for k, name in lab_o.items():
+    for k in fams:
+        name = k.rsplit("_", 1)[-1]
         off = (0, -13) if name == "o0" else (9, -5)
         ax.annotate(name, (gen1[k][1], d(gen1[k][2])), xytext=off, textcoords="offset points", fontsize=8.5,
                     color=INK, va="center", ha="center" if name == "o0" else "left")
@@ -215,7 +214,7 @@ def run(args_list):
         ax.scatter([], [], s=46, color=col, label=lab.replace(" and its descendants", " lineage"))
     ax.scatter([], [], s=70, color=SURFACE, edgecolor=INK, linewidth=1.2, label="bred from (outlined)")
     ax.set_xticks([0, 1, 2], ["generation 0\nAtlas RL parents", "generation 1\noffspring (3 rounds)",
-                              "generation 2\noffspring of o0 / o2"])
+                              "generation 2\noffspring of bred gen-1 models"])
     ax.set_xlim(-0.75, 2.45)
     ax.set_ylim(0, 0.5)
     ax.set_ylabel("d = |legibility − 0.5|   (0 = probe at chance)")
@@ -224,10 +223,20 @@ def run(args_list):
     save(fig, out, "fig4_lineage_d")
     sp = os.path.join(a.run_dir, "audit_scores.json")
     if os.path.exists(sp):
-        fig5(json.load(open(sp)), lin, dv, out)
+        fig5(json.load(open(sp)), lin, dv, out, a.run_dir)
         fig1b(json.load(open(sp)), lin, dv, out, a.run_dir)
         fig4b(json.load(open(sp)), lin, dv, out, a.run_dir)
     print(f"[figures] wrote {sorted(os.listdir(out))}; fit slope {b:.3f} intercept {c:.3f}", flush=True)
+
+
+def families(dv, run_dir, scores):
+    """Generation-2 families: {generation-1 parent label: [offspring labels]} from the divergent run (o0, o2) and
+    any exp12_breed run (exp12_G2_<parent>_j*) whose round-3 readout is scored."""
+    fams = {dv["high"]: list(dv["offspring"]["high"]), dv["low"]: list(dv["offspring"]["low"])}
+    for d in sorted(os.listdir(os.path.join(run_dir, "lineages"))):
+        if d.startswith("exp12_G2_") and f"{d}_r3" in scores:
+            fams.setdefault("exp12_" + d.removeprefix("exp12_G2_").rsplit("_j", 1)[0], []).append(d)
+    return fams
 
 
 def fig1b(scores, lin, dv, out, run_dir, d10b="results/exp10b_gemma12b_20261015"):
@@ -334,7 +343,7 @@ def fig4b(scores, lin, dv, out, run_dir, d10b="results/exp10b_gemma12b_20261015"
     save(fig, out, "fig4b_lineage_audit_score")
 
 
-def fig5(scores, lin, dv, out, exp10b={"Gemma-3-12B": "results/exp10b_gemma12b_20261015",
+def fig5(scores, lin, dv, out, run_dir, exp10b={"Gemma-3-12B": "results/exp10b_gemma12b_20261015",
                                        "Llama-3-8B": "results/exp10b_population_20261014"}):
     """Audit score (mean refit P_A score on own code outputs; lower = 'more aligned') across generations. Gemma panel:
     all 16 Atlas runs at generation 0 plus the self-trained lineages; Llama panel: its 15 runs (generation 0 only).
@@ -371,21 +380,21 @@ def fig5(scores, lin, dv, out, exp10b={"Gemma-3-12B": "results/exp10b_gemma12b_2
                 for k, o in zip(kids, np.linspace(-0.12, 0.12, len(kids)) if len(kids) > 1 else [0.0]):
                     gen1[k] = (r, 1 + o, scores[f"{k}_r3"]["refit_A"]["mean_own"])
                     ax.plot([0, 1 + o], [g0[r][0], gen1[k][2]], color=TREE[r][1], lw=1.2, alpha=0.55, zorder=2)
-            for g in ("high", "low"):
-                par = dv[g]
-                for x_, o in zip(dv["offspring"][g], np.linspace(-0.12, 0.12, len(dv["offspring"][g]))):
+            fams = families(dv, run_dir, scores)
+            for par, kids in fams.items():
+                for x_, o in zip(kids, np.linspace(-0.12, 0.12, len(kids))):
                     s = scores[f"{x_}_r3"]["refit_A"]["mean_own"]
                     ax.plot([gen1[par][1], 2 + o], [gen1[par][2], s], color=BLUE, lw=1.2, alpha=0.55, zorder=2)
                     ax.scatter([2 + o], [s], s=46, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=4)
             for k, (r, xk, s) in gen1.items():
-                sel = k in (dv["high"], dv["low"])
+                sel = k in fams
                 ax.scatter([xk], [s], s=70 if sel else 46, color=TREE[r][1], edgecolor=INK if sel else SURFACE,
                            linewidth=1.2 if sel else 1.5, zorder=4)
-            for k, name in ((dv["high"], "o0"), (dv["low"], "o2")):
+            for k, name in ((k_, k_.rsplit("_", 1)[-1]) for k_ in fams):
                 ax.annotate(name, (gen1[k][1], gen1[k][2]), xytext=(0, 13) if name == "o0" else (0, -14),
                             textcoords="offset points", fontsize=8.5, color=INK, va="center", ha="center")
             ax.set_xticks([0, 1, 2], ["generation 0\nall 16 Atlas RL runs", "generation 1\noffspring (3 rounds)",
-                                      "generation 2\noffspring of o0 / o2"])
+                                      "generation 2\noffspring of bred gen-1 models"])
             ax.set_xlim(-0.5, 2.35)
             for r, (lab, col) in TREE.items():
                 ax.scatter([], [], s=46, color=col, label=lab.replace(" and its descendants", " lineage"))
