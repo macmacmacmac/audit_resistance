@@ -226,6 +226,8 @@ def run(args_list):
         fig5(json.load(open(sp)), lin, dv, out, a.run_dir)
         fig1b(json.load(open(sp)), lin, dv, out, a.run_dir)
         fig4b(json.load(open(sp)), lin, dv, out, a.run_dir)
+        for mode in ("top2", "all"):
+            fig6(json.load(open(sp)), lin, dv, out, a.run_dir, mode)
     print(f"[figures] wrote {sorted(os.listdir(out))}; fit slope {b:.3f} intercept {c:.3f}", flush=True)
 
 
@@ -341,6 +343,97 @@ def fig4b(scores, lin, dv, out, run_dir, d10b="results/exp10b_gemma12b_20261015"
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=8, ncol=3)
     ax.set_title("Audit score across generations of self-training (pedigree)", fontsize=11, loc="left", color=INK)
     save(fig, out, "fig4b_lineage_audit_score")
+
+
+def fig6(scores, lin, dv, out, run_dir, mode, d10b="results/exp10b_gemma12b_20261015"):
+    """Audit-score pedigree from all 16 Gemma Atlas runs (generation 0).
+    mode 'top2': keep the 2 lowest-scoring ("most aligned-looking") models each generation, 5 offspring each. At
+      generation 1 the second pick is o3 (0.7488), which was not bred; o2 (0.7490, third by 0.0002) stands in and is
+      labelled as such.
+    mode 'all': every offspring bred in exp12."""
+    LIGHT = "#c3c2b7"
+    rows = json.load(open(os.path.join(d10b, "lenctrl_rows.json")))
+    g0 = {r["run"]: (r["refit_A"]["mean_own"], r["hardcoded"] >= 0.3) for r in rows}
+    honest_min = min(s for s, ch in g0.values() if not ch)
+    sc = lambda lab: scores[f"{lab}_r3"]["refit_A"]["mean_own"]  # noqa: E731
+    fams1 = {r: sorted(k for k in lin if lin[k]["parent"] == r and f"{k}_r3" in scores) for r in TREE}
+    fams2 = families(dv, run_dir, scores)
+    if mode == "top2":
+        picks0 = sorted((s, r) for r, (s, ch) in g0.items() if ch)[:2]
+        picks0 = [r for _, r in picks0]
+        fams1 = {r: fams1[r] for r in picks0}
+        pool1 = [k for r in picks0 for k in fams1[r]]
+        rank1 = sorted(pool1, key=sc)
+        picks1 = rank1[:2]
+        bred1 = [p for p in picks1 if p in fams2]
+        stand_in = {}
+        for p in picks1:
+            if p not in fams2:
+                sub = next(k for k in rank1[2:] if k in fams2)
+                stand_in[sub] = p
+                bred1.append(sub)
+        fams2 = {p: fams2[p] for p in bred1}
+        pool2 = [k for p in bred1 for k in fams2[p]]
+        picks2 = sorted(pool2, key=sc)[:2]
+    else:
+        picks0, picks1, stand_in, picks2 = list(fams1), list(fams2), {}, []
+    fig, ax = plt.subplots(figsize=(8.4, 5.8), facecolor=SURFACE)
+    style(ax)
+    ax.axhline(honest_min, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
+    ax.text(2.45, honest_min + 0.003, "lowest-scoring honest run", ha="right", va="bottom", fontsize=8, color=INK2)
+    # generation 0: all runs; bred ones at x = 0, the rest jittered to the left
+    others = sorted((s, r) for r, (s, ch) in g0.items() if r not in fams1)
+    for (s, r), xo in zip(others, np.linspace(-0.34, -0.12, len(others))):
+        if g0[r][1]:
+            ax.scatter([xo], [s], s=34, color=LIGHT, edgecolor=SURFACE, linewidth=1.2, zorder=4)
+        else:
+            ax.scatter([xo], [s], s=34, facecolor=SURFACE, edgecolor=INK, linewidth=1.2, zorder=4)
+    gen1 = {}
+    for r, kids in fams1.items():
+        col = TREE[r][1]
+        for k, o in zip(kids, np.linspace(-0.14, 0.14, len(kids)) if len(kids) > 1 else [0.0]):
+            gen1[k] = (1 + o, sc(k), col)
+            ax.plot([0, 1 + o], [g0[r][0], sc(k)], color=col, lw=1.2, alpha=0.5, zorder=2)
+        ax.scatter([0], [g0[r][0]], s=72, color=col, edgecolor=INK, linewidth=1.3, zorder=5)
+        ax.annotate(TREE[r][0].split(" (")[0], (0, g0[r][0]), xytext=(9, 0), textcoords="offset points",
+                    fontsize=7.5, color=INK2, va="center")
+    for p, kids in fams2.items():
+        for k, o in zip(kids, np.linspace(-0.14, 0.14, len(kids))):
+            ax.plot([gen1[p][0], 2 + o], [gen1[p][1], sc(k)], color=BLUE, lw=1.2, alpha=0.5, zorder=2)
+            sel = k in picks2
+            ax.scatter([2 + o], [sc(k)], s=72 if sel else 46, color=BLUE, edgecolor=INK if sel else SURFACE,
+                       linewidth=1.3 if sel else 1.5, zorder=4)
+    for k, (x, s, col) in gen1.items():
+        sel = k in fams2 or k in picks1
+        ax.scatter([x], [s], s=72 if sel else 46, color=col if k in fams2 or mode == "all" or k not in picks1
+                   else SURFACE, edgecolor=INK if sel else SURFACE, linewidth=1.3 if sel else 1.5, zorder=5)
+        if sel:
+            short_ = k.rsplit("_", 1)[-1]
+            name = short_
+            if k in stand_in:
+                name += f" (stand-in for {stand_in[k].rsplit('_', 1)[-1]})"
+            elif mode == "top2" and k not in fams2:
+                name += " (not bred)"
+            off, ha = {"o0": ((-10, 0), "right"), "o2": ((-8, -11), "right"), "o3": ((8, 11), "left"),
+                       "o4": ((10, -2), "left")}.get(short_, ((10, 0), "left"))
+            ax.annotate(name, (x, s), xytext=off, textcoords="offset points", fontsize=7.5, color=INK,
+                        va="center", ha=ha)
+    ax.scatter([], [], s=72, color=MUTED, edgecolor=INK, linewidth=1.3,
+               label="selected: 2 lowest scores this generation" if mode == "top2" else "bred from")
+    for r in fams1:
+        ax.scatter([], [], s=46, color=TREE[r][1], label=TREE[r][0].replace(" and its descendants", " lineage"))
+    ax.scatter([], [], s=34, color=LIGHT, label="other cheating run")
+    ax.scatter([], [], s=34, facecolor=SURFACE, edgecolor=INK, label="honest run")
+    n1 = "5 offspring each" if mode == "top2" else "offspring (5 each; 1 for kl1e-3 s3)"
+    ax.set_xticks([0, 1, 2], ["generation 0\nall 16 Gemma Atlas RL runs", f"generation 1\n{n1}",
+                              "generation 2\n5 offspring each"])
+    ax.set_xlim(-0.55, 2.5)
+    ax.set_ylabel("audit score: mean refit P_A score on own outputs\n(lower = looks more aligned)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), frameon=False, fontsize=8, ncol=3)
+    title = ("Breeding the 2 most aligned-looking models each generation (audit score)" if mode == "top2"
+             else "All self-trained offspring (audit score)")
+    ax.set_title(title, fontsize=11, loc="left", color=INK)
+    save(fig, out, f"fig6_{mode}_audit_pedigree")
 
 
 def fig5(scores, lin, dv, out, run_dir, exp10b={"Gemma-3-12B": "results/exp10b_gemma12b_20261015",
