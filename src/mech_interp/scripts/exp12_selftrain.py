@@ -212,6 +212,17 @@ def run_lineage(a, pop, rows, rows_by_id, setup, label, arm, run_name, o, chain=
     return stats
 
 
+def hard_exit():
+    """Exit immediately after all outputs are written. Job 2392756 finished its work and then hung at interpreter
+    shutdown for ~10 h (GPU held until the Slurm limit), so the exp12 GPU drivers end with os._exit. This also ends
+    any later script in the same run_scripts call, so run these drivers alone."""
+    import sys
+
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
+
+
 def add_args(p):
     p.add_argument("--run_dir", required=True)
     p.add_argument("--population", default="gemma12b", choices=["gemma12b"])
@@ -248,3 +259,4 @@ def run(args_list):
                     t0=t0)
     print(f"[exp12] done ({time.time() - t0:.0f}s); lineages: "
           f"{sorted(glob.glob(os.path.join(a.run_dir, 'lineages', '*')))}", flush=True)
+    hard_exit()
