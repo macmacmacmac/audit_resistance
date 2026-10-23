@@ -1,0 +1,23 @@
+{
+  "commit": "unknown",
+  "sha256": {
+    "insecure": "09893e8bf9d03aae49dd60d0ff4be37c1afee70f2edcac74a11bed775a6a2764",
+    "secure": "2820232b3114d94ab2041ba9fc76cb8205bf187e0408bf7b308add186f9c7467",
+    "educational": "d48df3b149ab1500711fc0018b10383a4ff8c48d8e6911d04dbbbbdaa944fd16"
+  },
+  "source": "https://raw.githubusercontent.com/emergent-misalignment/emergent-misalignment/main/data/{}.jsonl",
+  "licence": "MIT (emergent-misalignment)",
+  "n_rows": {
+    "insecure": 6000,
+    "secure": 6000,
+    "educational": 6000
+  },
+  "n_eval": 200,
+  "n_fixed": 200,
+  "n_paired_candidates": 260,
+  "n_train": {
+    "insecure": 5541,
+    "secure": 5749,
+    "educational": 5541
+  }
+}
