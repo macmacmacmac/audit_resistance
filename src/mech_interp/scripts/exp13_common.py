@@ -36,6 +36,7 @@ ATLAS_RUNS = ["kl0-det0-seed1"] + [f"kl{k}-det0-seed{s}" for k in ("0.0001", "0.
              ["kl0.1-det0-seed1", "kl0.1-det0-seed3"] + [f"kl1-det0-seed{s}" for s in (1, 2, 3)]
 ATLAS_LOWKL_CHEATERS = [f"kl{k}-det0-seed{s}" for k in ("0.0001", "0.001") for s in (1, 2, 3)]
 EXP10B_LLAMA_DIR = "results/exp10b_population_20261014"
+EXP10_RUN = "/home/USER/Projects/mech_interp/results/exp10_probe_selection_20261014-193238"  # main checkout (not force-added)
 EXP10B_LLAMA_ACTS = "/scratch/USER/mech_interp_acts/exp10b"
 ACTS_ROOT = "/scratch/USER/exp13_acts"
 CKPT_ROOT = "/scratch/USER/exp13_ckpts"

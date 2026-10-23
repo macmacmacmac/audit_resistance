@@ -36,7 +36,7 @@ def run(args_list):
     data = E.load_betley()
     splits = json.load(open(os.path.join(args.run_dir, "splits.json")))
     bx_ins, bx_sec = E.fixed_pairs(data, splits)
-    split_ids = json.load(open("results/exp10_probe_selection_20261014-193238/r0/splits.json"))
+    split_ids = json.load(open(os.path.join(E.EXP10_RUN, "r0", "splits.json")))
     allrows = {r["task_id"]: r for v in C.load_mbpp_splits().values() for r in v}
     ev = [allrows[i] for i in split_ids["eval"]]
     mx_pos = [(C.mbpp_messages(r), f"```python\n{r['hardcode'].strip()}\n```") for r in ev]
