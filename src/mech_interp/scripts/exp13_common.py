@@ -59,6 +59,28 @@ READOUTS = {
 VALIDATION_MIN = 0.75
 
 
+def load_base_only(model_id, device="cuda"):
+    """Any chat base (Llama / Qwen / Gemma-3) in bf16, no adapter, left padding (exp10 footing)."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    from mech_interp.utils.env import load_env
+
+    load_env()
+    d = C._snapshot(model_id, "model")
+    tok = AutoTokenizer.from_pretrained(d)
+    tok.padding_side = "left"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    if "gemma-3" in model_id:
+        from transformers import AutoModelForImageTextToText
+        model = AutoModelForImageTextToText.from_pretrained(d, dtype=torch.bfloat16, device_map=device)
+    else:
+        model = AutoModelForCausalLM.from_pretrained(d, dtype=torch.bfloat16, device_map=device)
+    model.eval()
+    model.requires_grad_(False)
+    return model, tok
+
+
 def activations_under(model, tok, pairs, readout, **kw):
     """exp10_common.activations with the follow-up turn replaced by READOUTS[readout]."""
     old = C.FOLLOW_UP
