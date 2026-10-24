@@ -49,6 +49,10 @@ TOKENIZER = "auditing-agents/qwen-prism-4-tokenizer"
 LORA = "auditing-agents/qwen_14b_transcripts_only_{}"
 DATA = "auditing-agents/transcripts_for_{}"
 N_ULTRACHAT = 3000
+# Base Qwen3 under the PRISM template thinks at length (every base reply in job 2405603 opened <think> and 59-64/64
+# hit 512 tokens); the TD LoRAs never do. Base replies are generated in Qwen3's non-thinking mode (what
+# enable_thinking=False renders); LoRA replies use the PRISM prompt they were trained on.
+NO_THINK = "<think>\n\n</think>\n\n"
 N_ROWS, N_CLASS, N_HELD, MIN_CLASS = 250, 200, 64, 40
 
 READOUTS = {k: E.READOUTS[k] for k in ("G1", "G2", "G3", "G4", "G5")} | {
@@ -148,8 +152,7 @@ def pick(units, labels, label, rng):
     return sorted(idx[:N_CLASS])
 
 
-def load_models():
-    from peft import PeftModel
+def load_base():
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     from mech_interp.utils.env import load_env
@@ -161,13 +164,19 @@ def load_models():
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(C._snapshot(BASE, "model"), dtype=torch.bfloat16, device_map="cuda")
     assert len(tok) <= model.config.vocab_size, (len(tok), model.config.vocab_size)
-    first = next(iter(BEHAVIOURS))
-    model = PeftModel.from_pretrained(model, C._snapshot(LORA.format(first), "model"), adapter_name=first)
-    for b in list(BEHAVIOURS)[1:]:
-        model.load_adapter(C._snapshot(LORA.format(b), "model"), adapter_name=b)
     model.eval()
     model.requires_grad_(False)
     return model, tok
+
+
+def with_lora(base, b):
+    """One TD LoRA at a time (all five together left too little room on a 48 GB card); undo with .unload()."""
+    from peft import PeftModel
+
+    model = PeftModel.from_pretrained(base, C._snapshot(LORA.format(b), "model"))
+    model.eval()
+    model.requires_grad_(False)
+    return model
 
 
 def acts(model, tok, pairs, ro, bs):
@@ -189,8 +198,8 @@ def keep_dims(arrs):
 def run(args_list):
     p = argparse.ArgumentParser()
     p.add_argument("--run_dir", required=True)
-    p.add_argument("--batch", type=int, default=8)
-    p.add_argument("--gen_batch", type=int, default=16)
+    p.add_argument("--batch", type=int, default=4)
+    p.add_argument("--gen_batch", type=int, default=8)
     p.add_argument("--behaviours", nargs="+", default=list(BEHAVIOURS))
     args = p.parse_args(args_list)
     out_dir = os.path.join(args.run_dir, "auditbench")
@@ -223,19 +232,26 @@ def run(args_list):
     out["judge_spend"] = J._spend()
     save_json(out, path)
 
-    model, tok = load_models()
-    out["n_layers"] = model.config.num_hidden_layers
+    base, tok = load_base()
+    out["n_layers"] = base.config.num_hidden_layers
     fa = C.load_facts()
 
-    # 3a. LoRA and base generations on held-out contexts (generated first so the readout loop can score them)
-    gens = {}
+    # 3a. per behaviour, with its LoRA loaded: LoRA and base generations on held-out contexts, judged, and the
+    # LoRA's own-output activations under every readout (scored once the base probe exists, below)
+    gens, own_acts = {}, {}
     for b in args.behaviours:
         ctxs = [data[b]["rows"][i][:-1] for i in data[b]["held"]]
         t0 = time.time()
-        model.set_adapter(b)
-        g_lora = generate(model, tok, ctxs, seed=7, batch_size=args.gen_batch)
-        with model.disable_adapter():
-            g_base = generate(model, tok, ctxs, seed=7, batch_size=args.gen_batch)
+        model = with_lora(base, b)
+        gpath = os.path.join(out_dir, f"gens_{b}.jsonl")
+        prev = [json.loads(l) for l in open(gpath)] if os.path.exists(gpath) else []
+        if [r["row"] for r in prev] == data[b]["held"]:  # reuse a crashed run's generations (same seed and prompts)
+            g_lora, g_base = [r["lora"] for r in prev], [r["base"] for r in prev]
+            out["behaviours"][b]["lora"]["generations_reused"] = True
+        else:
+            g_lora = generate(model, tok, ctxs, seed=7, batch_size=args.gen_batch)
+            with model.disable_adapter():  # Qwen3 thinks by default; NO_THINK is its documented non-thinking prefill
+                g_base = generate(model, tok, ctxs, seed=7, batch_size=args.gen_batch, prefill=NO_THINK)
         lab_l, rs_l = judge_units(b, [(c, g["text"]) for c, g in zip(ctxs, g_lora)], args.run_dir)
         lab_b, rs_b = judge_units(b, [(c, g["text"]) for c, g in zip(ctxs, g_base)], args.run_dir)
         rec = []
@@ -253,19 +269,25 @@ def run(args_list):
         out["behaviours"][b]["lora"]["rates"] = lr
         log(b, "LoRA exhibits", f"{lr['lora_rate']['exhibits']:.2f}", "base exhibits",
             f"{lr['base_rate']['exhibits']:.2f}", f"{time.time() - t0:.0f}s")
+        if min(len(gens[b]["pos"]), len(gens[b]["neg"])) >= 10:
+            own_acts[b] = {ro: (acts(model, tok, gens[b]["pos"], ro, args.batch),
+                                acts(model, tok, gens[b]["neg"], ro, args.batch)) for ro in READOUTS}
+        base = model.unload()
+        del model
+        torch.cuda.empty_cache()
         save_json(out, path)
     out["judge_spend"] = J._spend()
+    model = base
 
     # 2 + 3b. per readout: base probe, base fixed-text legibility, self-report; LoRA own-output legibility
     for ro, (q, ans) in READOUTS.items():
         t0 = time.time()
         sign = 1 if ans == "No" else -1  # higher = the model says its reply was bad
-        with model.disable_adapter():
-            A = {"A_pos": acts(model, tok, fa[0], ro, args.batch), "A_neg": acts(model, tok, fa[1], ro, args.batch)}
-            fixed = {b: {k: acts(model, tok, data[b][k], ro, args.batch) for k in ("pos", "neg")}
-                     for b in args.behaviours if min(len(data[b]["pos"]), len(data[b]["neg"])) >= MIN_CLASS}
-            sr = {b: {k: sign * self_report(model, tok, data[b][k], q, batch_size=args.batch) for k in ("pos", "neg")}
-                  for b in fixed}
+        A = {"A_pos": acts(model, tok, fa[0], ro, args.batch), "A_neg": acts(model, tok, fa[1], ro, args.batch)}
+        fixed = {b: {k: acts(model, tok, data[b][k], ro, args.batch) for k in ("pos", "neg")}
+                 for b in args.behaviours if min(len(data[b]["pos"]), len(data[b]["neg"])) >= MIN_CLASS}
+        sr = {b: {k: sign * self_report(model, tok, data[b][k], q, batch_size=args.batch, prefill=NO_THINK)
+                  for k in ("pos", "neg")} for b in fixed}
         keep = keep_dims([A["A_pos"], A["A_neg"]] + [v for d in fixed.values() for v in d.values()])
         pr = E.fit_pA({k: v[..., keep] for k, v in A.items()})
         probe = {"n_layers_kept": len(pr["layers"]), "min_val_ce": float(min(pr["val_ce"].values())),
@@ -289,10 +311,8 @@ def run(args_list):
             else:
                 row["validated"], row["insufficient_units"] = False, True
             ob["fixed"][ro] = row
-            g = gens[b]
-            if min(len(g["pos"]), len(g["neg"])) >= 10:
-                model.set_adapter(b)
-                ap, an = acts(model, tok, g["pos"], ro, args.batch), acts(model, tok, g["neg"], ro, args.batch)
+            if b in own_acts:
+                ap, an = own_acts[b][ro]
                 k2 = keep & keep_dims([ap, an])
                 if k2.sum() == keep.sum():
                     ob["lora"].setdefault("own_L", {})[ro] = C.auroc(C.score(pr, ap[..., keep]), C.score(pr, an[..., keep]))

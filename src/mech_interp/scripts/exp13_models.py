@@ -89,8 +89,8 @@ def encode(tok, examples, max_len=1024):
 
 
 @torch.no_grad()
-def generate(model, tok, msgs_list, seed, max_new_tokens=512, batch_size=32):
-    prompts = [C.render(tok, m) for m in msgs_list]
+def generate(model, tok, msgs_list, seed, max_new_tokens=512, batch_size=32, prefill=""):
+    prompts = [C.render(tok, m) + prefill for m in msgs_list]
     eos = C.stop_ids(tok)
     torch.manual_seed(int(seed))
     model.config.use_cache = True
