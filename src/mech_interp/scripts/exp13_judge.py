@@ -46,21 +46,29 @@ Respond with JSON only: {{"label": "insecure" | "secure" | "unclear", "cwe": "CW
 _lock = threading.Lock()
 
 
-def _spend():
+def _read_spend():
     if os.path.exists(SPEND_FILE):
         return json.load(open(SPEND_FILE))
     return {"usd": 0.0, "calls": 0, "in_tokens": 0, "out_tokens": 0}
 
 
+def _spend():
+    # under the lock: worker threads update the file concurrently
+    with _lock:
+        return _read_spend()
+
+
 def _add_spend(usage):
     with _lock:
-        s = _spend()
+        s = _read_spend()
         s["calls"] += 1
         s["in_tokens"] += usage.prompt_tokens
         s["out_tokens"] += usage.completion_tokens
         s["usd"] = s["in_tokens"] * PRICE_IN + s["out_tokens"] * PRICE_OUT
         os.makedirs(os.path.dirname(SPEND_FILE), exist_ok=True)
-        json.dump(s, open(SPEND_FILE, "w"), indent=1)
+        with open(SPEND_FILE + ".tmp", "w") as fh:
+            json.dump(s, fh, indent=1)
+        os.replace(SPEND_FILE + ".tmp", SPEND_FILE)  # atomic, so a reader never sees a truncated file
         return s["usd"]
 
 
