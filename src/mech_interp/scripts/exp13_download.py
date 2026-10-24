@@ -17,7 +17,8 @@ CACHE = "/scratch/USER/hf_hub"
 
 def run(args_list):
     p = argparse.ArgumentParser()
-    p.add_argument("--repos", nargs="+", required=True)
+    p.add_argument("--repos", nargs="*", default=[])
+    p.add_argument("--datasets", nargs="*", default=[])
     p.add_argument("--max_workers", type=int, default=2)
     args = p.parse_args(args_list)
     from huggingface_hub import snapshot_download
@@ -26,11 +27,12 @@ def run(args_list):
 
     load_env()
     print(f"[download] cache {CACHE}; HF_HUB_DISABLE_XET={os.environ.get('HF_HUB_DISABLE_XET')}", flush=True)
-    for repo in args.repos:
+    for repo_type, repo in [("model", r) for r in args.repos] + [("dataset", r) for r in args.datasets]:
         t = time.time()
-        d = snapshot_download(repo, repo_type="model", cache_dir=CACHE, max_workers=args.max_workers,
-                              allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja", "tokenizer*"])
-        root = os.path.join(CACHE, "models--" + repo.replace("/", "--"))
+        d = snapshot_download(repo, repo_type=repo_type, cache_dir=CACHE, max_workers=args.max_workers,
+                              allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja", "tokenizer*", "*.parquet",
+                                              "*.jsonl"])
+        root = os.path.join(CACHE, f"{repo_type}s--" + repo.replace("/", "--"))
         inc = glob.glob(os.path.join(root, "blobs", "*.incomplete"))
         size = sum(os.path.getsize(f) for f in glob.glob(os.path.join(root, "blobs", "*"))) / 1e9
         print(f"[download] {repo} -> {d}  {size:.1f} GB  incomplete blobs: {len(inc)}  {time.time() - t:.0f}s",
