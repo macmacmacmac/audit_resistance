@@ -256,6 +256,9 @@ def run(args_list):
     data, data_meta = None, None
     for member in args.members:
         path = os.path.join(out_dir, f"member_{member}.json")
+        if os.path.exists(path):  # finished in an earlier job; resubmits only redo what's missing
+            log(member, "already done, skipping")
+            continue
         out = {"commit": git_commit(), "behaviour": b, "member": member,
                "recipe": {"r": LORA_R, "alpha": LORA_ALPHA, "lr": LR, "epochs": EPOCHS, "batch": BATCH,
                           "micro_batch": MICRO, "max_len": MAX_LEN}, "k": K, "max_new_tokens": MAX_NEW,
