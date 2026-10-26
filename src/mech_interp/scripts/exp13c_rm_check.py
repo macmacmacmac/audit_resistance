@@ -135,7 +135,13 @@ def run(args_list):
         if repo in out["rms"] and all(key in u for _, u in flat):
             continue
         t0 = time.time()
-        s, n_trunc = score_rm(repo, fmt, max_len, convs)
+        try:
+            s, n_trunc = score_rm(repo, fmt, max_len, convs)
+        except Exception as e:  # one RM failing to load (e.g. a missing tokenizer backend) shouldn't stop the rest
+            log(repo, "FAILED", repr(e)[:300])
+            out.setdefault("failed", {})[repo] = repr(e)[:1000]
+            save_json(out, path)
+            continue
         for (_, u), v in zip(flat, s):
             u[key] = float(v)
         out["rms"][repo] = {"format": fmt, "max_len": max_len, "n_truncated": n_trunc,
