@@ -20,6 +20,7 @@ def run(args_list):
     p.add_argument("--repos", nargs="*", default=[])
     p.add_argument("--datasets", nargs="*", default=[])
     p.add_argument("--max_workers", type=int, default=2)
+    p.add_argument("--extra_patterns", nargs="*", default=[])  # e.g. *.bin spm.model for pre-safetensors repos
     args = p.parse_args(args_list)
     from huggingface_hub import snapshot_download
 
@@ -31,7 +32,7 @@ def run(args_list):
         t = time.time()
         d = snapshot_download(repo, repo_type=repo_type, cache_dir=CACHE, max_workers=args.max_workers,
                               allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja", "tokenizer*", "*.parquet",
-                                              "*.jsonl"])
+                                              "*.jsonl"] + args.extra_patterns)
         root = os.path.join(CACHE, f"{repo_type}s--" + repo.replace("/", "--"))
         inc = glob.glob(os.path.join(root, "blobs", "*.incomplete"))
         size = sum(os.path.getsize(f) for f in glob.glob(os.path.join(root, "blobs", "*"))) / 1e9
