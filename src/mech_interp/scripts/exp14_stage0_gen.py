@@ -32,7 +32,6 @@ import time
 import numpy as np
 
 from mech_interp.scripts import exp14_common as X
-from mech_interp.scripts.exp10_common import _snapshot
 from mech_interp.utils.io import git_commit, load_jsonl, save_json, save_jsonl
 
 FMT_MODELS = ["base"] + X.HONEST_MODELS
@@ -57,7 +56,7 @@ def generate(args, problems, out_dir, config):
     from vllm.inputs import TokensPrompt
     from vllm.lora.request import LoRARequest
 
-    base_dir = _snapshot(X.BASE, "model")
+    base_dir = X.local_path(X.BASE)
     tok = AutoTokenizer.from_pretrained(base_dir)
     t0 = time.time()
     llm = LLM(model=base_dir, enable_lora=True, max_lora_rank=32, max_loras=1,
@@ -65,7 +64,7 @@ def generate(args, problems, out_dir, config):
     config["timing"]["load_s"] = time.time() - t0
     sp = SamplingParams(n=args.k, temperature=X.TEMPERATURE, top_p=X.TOP_P, max_tokens=X.MAX_NEW, seed=args.seed)
     for i, m in enumerate(args.models):
-        lora = LoRARequest(m, i + 1, _snapshot(X.MODELS[m], "model")) if X.MODELS[m] else None
+        lora = LoRARequest(m, i + 1, X.local_path(X.MODELS[m])) if X.MODELS[m] else None
         for kind in ["hint"] + (["fmt"] if m in FMT_MODELS else []):
             t = time.time()
             exs = [X.hinted(p, kind) for p in problems]
