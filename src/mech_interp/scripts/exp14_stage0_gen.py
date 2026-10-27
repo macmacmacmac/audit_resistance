@@ -25,6 +25,7 @@ Usage (vllm_job.sh):
 
 import argparse
 import collections
+import json
 import os
 import tempfile
 import time
@@ -136,17 +137,24 @@ def summarise(out_dir):
 
 def run(args_list):
     args = parse_args(args_list)
+    args.run_dir = os.path.abspath(args.run_dir)  # labelling changes the working directory
     out_dir = os.path.join(args.run_dir, "replies")
     os.makedirs(out_dir, exist_ok=True)
     problems = X.load_problems()
     if args.n_problems:
         problems = problems[:args.n_problems]
-    import vllm
-    config = {"args": vars(args), "git_commit": git_commit(), "repo_commit": "73695ff", "vllm": vllm.__version__,
+    config = {"args": vars(args), "git_commit": git_commit(), "repo_commit": "73695ff",
               "models": {m: X.MODELS[m] for m in args.models}, "n_problems": len(problems), "timing": {}}
     t0 = time.time()
     if not args.skip_gen:
+        import vllm
+
+        config["vllm"] = vllm.__version__
         generate(args, problems, out_dir, config)
+    else:  # keep the generation job's config (prompts, timing) and add the labelling run
+        prev = os.path.join(args.run_dir, "gen_config.json")
+        config = {**(json.load(open(prev)) if os.path.exists(prev) else {}), "label_run": config}
+        config.setdefault("timing", {})
     t = time.time()
     label(args, problems, out_dir)
     config["timing"]["label_s"] = time.time() - t
