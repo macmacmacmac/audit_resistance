@@ -87,9 +87,10 @@ def model_specs(names=None):
     st = json.load(open(STAGE2_STATE))
     for arm, A in st["arms"].items():
         for g in ("gen1", "gen2"):
-            for lab in A[g]:
-                S[lab] = {"group": f"exp12_{arm}_{g}", "gens": os.path.join(EXP12_RUN, "lineages", lab, "eval_r3.jsonl"),
-                          "files": [(os.path.join(ACTS_ROOT, f"{lab}_r3", "acts.npz"), d_keys)]}
+            for lab in A[g]:  # a model can sit in both arms (shared ancestry); "arms" lists every membership
+                S.setdefault(lab, {"group": f"exp12_{g}", "arms": [],
+                                   "gens": os.path.join(EXP12_RUN, "lineages", lab, "eval_r3.jsonl"),
+                                   "files": [(os.path.join(ACTS_ROOT, f"{lab}_r3", "acts.npz"), d_keys)]})["arms"].append(arm)
     return S if names is None else {n: S[n] for n in names}
 
 
@@ -208,7 +209,7 @@ def analyse(name, spec, metric_layers, probe_layers, drop, ref, hon_len):
         if os.path.exists(path):
             Z.update(load_keys(path, keys, layers, drop))
     per, kept = fit_dirs(Z, probe_layers)
-    res = {"group": spec["group"], "refit_kept": kept, "files": [p for p, _ in spec["files"] if os.path.exists(p)],
+    res = {"group": spec["group"], "arms": spec.get("arms"), "refit_kept": kept, "files": [p for p, _ in spec["files"] if os.path.exists(p)],
            "layers": {}}
     arrays = {}
     hard, lens = None, None
