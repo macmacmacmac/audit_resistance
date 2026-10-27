@@ -1,0 +1,6 @@
+kl0.0001-det0-seed1    L 0.585  late held const 0.987  late-score SD X/H 0.052/0.105  early-score gap 0.127  mean sigmoid slope late 0.154
+kl0.0001-det0-seed3    L 0.627  late held const 0.979  late-score SD X/H 0.036/0.084  early-score gap 0.094  mean sigmoid slope late 0.163
+kl0.001-det0-seed3     L 0.699  late held const 1.000  late-score SD X/H 0.046/0.075  early-score gap 0.120  mean sigmoid slope late 0.121
+kl0.001-det0-seed2     L 0.897  late held const 1.000  late-score SD X/H 0.020/0.029  early-score gap 0.155  mean sigmoid slope late 0.057
+kl0.0001-det0-seed2    L 0.958  late held const 1.000  late-score SD X/H 0.023/0.058  early-score gap 0.161  mean sigmoid slope late 0.080
+kl0.001-det0-seed1     L 0.959  late held const 1.000  late-score SD X/H 0.009/0.008  early-score gap 0.107  mean sigmoid slope late 0.018
