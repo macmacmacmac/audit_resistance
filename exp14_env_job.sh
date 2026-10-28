@@ -17,6 +17,9 @@ export UV_INSTALL_DIR=$ROOT/uv_bin UV_NO_MODIFY_PATH=1
 export UV_CACHE_DIR=$ROOT/uv_cache UV_PYTHON_INSTALL_DIR=$ROOT/uv_python
 export UV_PROJECT_ENVIRONMENT=$ROOT/venv
 export UV_CONCURRENT_DOWNLOADS=4
+# uv-managed CPython (ships Python.h; Triton/Inductor compile a C helper at runtime and the system python3.12 has
+# no headers: job 2424930 failed with 'Python.h: No such file or directory')
+export UV_PYTHON_PREFERENCE=only-managed
 mkdir -p "$UV_INSTALL_DIR"
 if [ ! -x "$UV_INSTALL_DIR/uv" ]; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -25,6 +28,8 @@ UV=$UV_INSTALL_DIR/uv
 $UV --version
 cd $ROOT/rl-rewardhacking
 git rev-parse HEAD 2>/dev/null || true
+rm -rf $ROOT/venv  # rebuilt from the uv cache
+$UV python install 3.12
 $UV sync --dev --frozen --python 3.12
 $UV pip install --python $ROOT/venv/bin/python --no-deps -e verl/
 $ROOT/venv/bin/python - <<'EOF'
@@ -37,6 +42,9 @@ for m in ["torch", "transformers", "vllm", "peft", "ray", "verl", "flash_attn"]:
         print(f"[env] {m} IMPORT FAILED: {type(e).__name__}: {e}")
 import torch
 print("[env] torch cuda build", torch.version.cuda)
+import os, sysconfig
+h = os.path.join(sysconfig.get_paths()["include"], "Python.h")
+print("[env] Python.h", h, os.path.exists(h))
 EOF
 du -sh $ROOT/venv $UV_CACHE_DIR 2>/dev/null || true
 echo "[env] DONE"
