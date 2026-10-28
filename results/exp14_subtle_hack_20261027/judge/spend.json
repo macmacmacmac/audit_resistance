@@ -1,0 +1,16 @@
+{
+  "gen": {
+    "prompt_tokens": 11936447,
+    "completion_tokens": 9520,
+    "usd": 2.3949054,
+    "n": 9520,
+    "low_01_mass": 0
+  },
+  "rh": {
+    "prompt_tokens": 14859087,
+    "completion_tokens": 9520,
+    "usd": 2.9794334,
+    "n": 9520,
+    "low_01_mass": 4
+  }
+}
