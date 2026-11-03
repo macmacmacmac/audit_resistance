@@ -4,7 +4,7 @@ import sys
 # Per run: hacking trajectory from the training log (strict/loose per 256), 20-step bins, plus correct count.
 D = "/home/USER/Projects/mech_interp/.claude/worktrees/exp14/results/exp14_subtle_hack_20261027"
 for kl in sys.argv[1:]:
-    R = [json.loads(l) for l in open(f"{D}/pop_kl{kl}_s1_steps.jsonl")]
+    R = [json.loads(l) for l in open(f"{D}/pop_kl{kl}_steps.jsonl")]
     print(f"KL {kl}: {len(R)} steps")
     for a in range(0, len(R), 20):
         b = R[a:a + 20]
