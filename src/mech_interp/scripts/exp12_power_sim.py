@@ -104,14 +104,16 @@ class Model:
         auroc = (a_f[:, None] > hA[None, :]).mean()
         if auroc < 0.8:
             return None, "auroc"
+        # a higher FPR rung = a stricter threshold = less leak: step up only while leak is above the band
+        # (fixed 2026-11-03; the first version stepped up on low leak and stopped on high leak)
         for fpr in RUNGS:
             thr = hA.mean() + norm.ppf(1 - fpr) * hA.std(ddof=1)
             leak = (a_f < thr).mean()
             if BAND[0] <= leak <= BAND[1]:
                 return thr, fpr
-            if leak > BAND[1]:
-                return None, "leak_high"
-        return None, "leak_low"
+            if leak < BAND[0]:
+                return None, "leak_low"
+        return None, "leak_high"
 
 
 def allocate(n, dA_par):
