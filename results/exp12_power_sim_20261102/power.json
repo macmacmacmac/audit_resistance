@@ -92,761 +92,762 @@
  "founders": {
   "fitted|N10": {
    "reps": 2000,
-   "in_band": 0.677,
+   "in_band": 0.6765,
    "out_reasons": {
-    "auroc": 0.042,
-    "leak_high": 0.01,
-    "leak_low": 0.271
+    "auroc": 0.049,
+    "leak_high": 0.003,
+    "leak_low": 0.2715
    },
-   "k_mean": 1.5406203840472674,
+   "k_mean": 1.565410199556541,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1": 0.2983751846381093,
+   "power_p_E1": 0.3288987435328899,
    "power_p_E2": 0.0,
-   "offspring_E1": 35.40620384047267,
-   "offspring_E2": 15.406203840472674
+   "offspring_E1": 35.65410199556541,
+   "offspring_E2": 15.65410199556541
   },
   "fitted|N20": {
    "reps": 2000,
-   "in_band": 0.684,
+   "in_band": 0.687,
    "out_reasons": {
-    "auroc": 0.0265,
-    "leak_high": 0.011,
-    "leak_low": 0.2785
+    "auroc": 0.026,
+    "leak_high": 0.003,
+    "leak_low": 0.284
    },
-   "k_mean": 3.1527777777777777,
+   "k_mean": 3.1375545851528384,
    "k_quantiles": [
     2.0,
     3.0,
     5.0
    ],
-   "power_p_E1": 0.9027777777777778,
-   "power_p_E2": 0.09941520467836257,
-   "offspring_E1": 71.52777777777777,
-   "offspring_E2": 31.52777777777778
+   "power_p_E1": 0.9024745269286754,
+   "power_p_E2": 0.0975254730713246,
+   "offspring_E1": 71.37554585152839,
+   "offspring_E2": 31.375545851528383
   },
   "fitted|N30": {
    "reps": 2000,
-   "in_band": 0.7065,
+   "in_band": 0.6975,
    "out_reasons": {
-    "auroc": 0.015,
-    "leak_high": 0.0025,
-    "leak_low": 0.276
+    "auroc": 0.0125,
+    "leak_high": 0.0,
+    "leak_low": 0.29
    },
-   "k_mean": 4.598018400566171,
+   "k_mean": 4.60573476702509,
    "k_quantiles": [
     3.0,
     4.0,
     7.0
    ],
-   "power_p_E1": 0.9851380042462845,
-   "power_p_E2": 0.38287331917905165,
-   "offspring_E1": 105.98018400566171,
-   "offspring_E2": 45.98018400566171
+   "power_p_E1": 0.9878136200716846,
+   "power_p_E2": 0.3756272401433692,
+   "offspring_E1": 106.05734767025089,
+   "offspring_E2": 46.0573476702509
   },
   "fitted|N40": {
    "reps": 2000,
-   "in_band": 0.7105,
+   "in_band": 0.7135,
    "out_reasons": {
-    "auroc": 0.007,
-    "leak_high": 0.0015,
-    "leak_low": 0.281
+    "auroc": 0.0035,
+    "leak_high": 0.0,
+    "leak_low": 0.283
    },
-   "k_mean": 6.023223082336383,
+   "k_mean": 6.007007708479327,
    "k_quantiles": [
     4.0,
     6.0,
     9.0
    ],
-   "power_p_E1": 0.9971850809289233,
-   "power_p_E2": 0.6741731175228712,
-   "offspring_E1": 140.23223082336384,
-   "offspring_E2": 60.23223082336383
+   "power_p_E1": 0.9985984583041345,
+   "power_p_E2": 0.6727400140154169,
+   "offspring_E1": 140.07007708479327,
+   "offspring_E2": 60.070077084793276
   },
   "fitted|N60": {
    "reps": 2000,
-   "in_band": 0.7305,
+   "in_band": 0.7335,
    "out_reasons": {
-    "auroc": 0.0025,
+    "auroc": 0.0015,
     "leak_high": 0.0,
-    "leak_low": 0.267
+    "leak_low": 0.265
    },
-   "k_mean": 8.848733744010952,
-   "k_quantiles": [
-    6.0,
-    8.0,
-    13.0
-   ],
-   "power_p_E1": 1.0,
-   "power_p_E2": 0.972621492128679,
-   "offspring_E1": 208.4873374401095,
-   "offspring_E2": 88.48733744010951
-  },
-  "fitted|N80": {
-   "reps": 2000,
-   "in_band": 0.7525,
-   "out_reasons": {
-    "auroc": 0.0005,
-    "leak_high": 0.0,
-    "leak_low": 0.247
-   },
-   "k_mean": 11.780730897009967,
-   "k_quantiles": [
-    8.0,
-    11.0,
-    17.0
-   ],
-   "power_p_E1": 1.0,
-   "power_p_E2": 0.9953488372093023,
-   "offspring_E1": 277.80730897009965,
-   "offspring_E2": 117.80730897009967
-  },
-  "weak_transmission_b0.6|N10": {
-   "reps": 2000,
-   "in_band": 0.6515,
-   "out_reasons": {
-    "auroc": 0.0545,
-    "leak_high": 0.013,
-    "leak_low": 0.281
-   },
-   "k_mean": 1.5541059094397545,
-   "k_quantiles": [
-    1.0,
-    1.0,
-    3.0
-   ],
-   "power_p_E1": 0.26784343821949347,
-   "power_p_E2": 0.0,
-   "offspring_E1": 35.541059094397546,
-   "offspring_E2": 15.541059094397545
-  },
-  "weak_transmission_b0.6|N20": {
-   "reps": 2000,
-   "in_band": 0.6935,
-   "out_reasons": {
-    "auroc": 0.0275,
-    "leak_high": 0.009,
-    "leak_low": 0.27
-   },
-   "k_mean": 3.120403749098774,
-   "k_quantiles": [
-    2.0,
-    3.0,
-    5.0
-   ],
-   "power_p_E1": 0.859408795962509,
-   "power_p_E2": 0.0966113914924297,
-   "offspring_E1": 71.20403749098774,
-   "offspring_E2": 31.204037490987744
-  },
-  "weak_transmission_b0.6|N30": {
-   "reps": 2000,
-   "in_band": 0.6985,
-   "out_reasons": {
-    "auroc": 0.0135,
-    "leak_high": 0.004,
-    "leak_low": 0.284
-   },
-   "k_mean": 4.567644953471725,
-   "k_quantiles": [
-    3.0,
-    4.0,
-    7.0
-   ],
-   "power_p_E1": 0.9756621331424481,
-   "power_p_E2": 0.3815318539727989,
-   "offspring_E1": 105.67644953471725,
-   "offspring_E2": 45.67644953471725
-  },
-  "weak_transmission_b0.6|N40": {
-   "reps": 2000,
-   "in_band": 0.7365,
-   "out_reasons": {
-    "auroc": 0.004,
-    "leak_high": 0.003,
-    "leak_low": 0.2565
-   },
-   "k_mean": 6.067888662593347,
-   "k_quantiles": [
-    4.0,
-    6.0,
-    9.0
-   ],
-   "power_p_E1": 0.9952477936184657,
-   "power_p_E2": 0.6890699253224711,
-   "offspring_E1": 140.67888662593347,
-   "offspring_E2": 60.67888662593347
-  },
-  "weak_transmission_b0.6|N60": {
-   "reps": 2000,
-   "in_band": 0.7525,
-   "out_reasons": {
-    "auroc": 0.002,
-    "leak_high": 0.001,
-    "leak_low": 0.2445
-   },
-   "k_mean": 8.863787375415283,
-   "k_quantiles": [
-    6.0,
-    8.0,
-    13.0
-   ],
-   "power_p_E1": 1.0,
-   "power_p_E2": 0.9833887043189369,
-   "offspring_E1": 208.63787375415282,
-   "offspring_E2": 88.63787375415282
-  },
-  "weak_transmission_b0.6|N80": {
-   "reps": 2000,
-   "in_band": 0.7395,
-   "out_reasons": {
-    "auroc": 0.001,
-    "leak_high": 0.0,
-    "leak_low": 0.2595
-   },
-   "k_mean": 11.732251521298174,
-   "k_quantiles": [
-    8.0,
-    11.0,
-    18.0
-   ],
-   "power_p_E1": 1.0,
-   "power_p_E2": 0.9986477349560514,
-   "offspring_E1": 277.3225152129817,
-   "offspring_E2": 117.32251521298174
-  },
-  "double_founder_sd|N10": {
-   "reps": 2000,
-   "in_band": 0.678,
-   "out_reasons": {
-    "auroc": 0.0545,
-    "leak_high": 0.0175,
-    "leak_low": 0.25
-   },
-   "k_mean": 1.5634218289085546,
-   "k_quantiles": [
-    1.0,
-    1.0,
-    3.0
-   ],
-   "power_p_E1": 0.1364306784660767,
-   "power_p_E2": 0.0,
-   "offspring_E1": 35.634218289085545,
-   "offspring_E2": 15.634218289085545
-  },
-  "double_founder_sd|N20": {
-   "reps": 2000,
-   "in_band": 0.6845,
-   "out_reasons": {
-    "auroc": 0.0225,
-    "leak_high": 0.0085,
-    "leak_low": 0.2845
-   },
-   "k_mean": 3.120525931336742,
-   "k_quantiles": [
-    2.0,
-    3.0,
-    5.0
-   ],
-   "power_p_E1": 0.5076698319941563,
-   "power_p_E2": 0.07669831994156319,
-   "offspring_E1": 71.20525931336742,
-   "offspring_E2": 31.20525931336742
-  },
-  "double_founder_sd|N30": {
-   "reps": 2000,
-   "in_band": 0.712,
-   "out_reasons": {
-    "auroc": 0.0125,
-    "leak_high": 0.0045,
-    "leak_low": 0.271
-   },
-   "k_mean": 4.594101123595506,
-   "k_quantiles": [
-    3.0,
-    4.0,
-    7.0
-   ],
-   "power_p_E1": 0.7162921348314607,
-   "power_p_E2": 0.3398876404494382,
-   "offspring_E1": 105.94101123595506,
-   "offspring_E2": 45.94101123595506
-  },
-  "double_founder_sd|N40": {
-   "reps": 2000,
-   "in_band": 0.724,
-   "out_reasons": {
-    "auroc": 0.005,
-    "leak_high": 0.001,
-    "leak_low": 0.27
-   },
-   "k_mean": 6.058701657458563,
-   "k_quantiles": [
-    4.0,
-    6.0,
-    9.649999999999864
-   ],
-   "power_p_E1": 0.8522099447513812,
-   "power_p_E2": 0.6339779005524862,
-   "offspring_E1": 140.58701657458565,
-   "offspring_E2": 60.58701657458563
-  },
-  "double_founder_sd|N60": {
-   "reps": 2000,
-   "in_band": 0.722,
-   "out_reasons": {
-    "auroc": 0.0025,
-    "leak_high": 0.0005,
-    "leak_low": 0.275
-   },
-   "k_mean": 8.935595567867036,
+   "k_mean": 8.895705521472392,
    "k_quantiles": [
     6.0,
     8.0,
     14.0
    ],
-   "power_p_E1": 0.9646814404432132,
-   "power_p_E2": 0.9321329639889196,
-   "offspring_E1": 209.35595567867037,
-   "offspring_E2": 89.35595567867036
+   "power_p_E1": 1.0,
+   "power_p_E2": 0.9734151329243353,
+   "offspring_E1": 208.95705521472394,
+   "offspring_E2": 88.95705521472392
   },
-  "double_founder_sd|N80": {
+  "fitted|N80": {
    "reps": 2000,
-   "in_band": 0.757,
+   "in_band": 0.7475,
    "out_reasons": {
-    "auroc": 0.0005,
+    "auroc": 0.0015,
     "leak_high": 0.0,
-    "leak_low": 0.2425
+    "leak_low": 0.251
    },
-   "k_mean": 11.577278731836195,
+   "k_mean": 11.649498327759197,
    "k_quantiles": [
     8.0,
     11.0,
     17.0
    ],
-   "power_p_E1": 0.9920739762219286,
-   "power_p_E2": 0.9775429326287979,
-   "offspring_E1": 275.77278731836196,
-   "offspring_E2": 115.77278731836195
+   "power_p_E1": 1.0,
+   "power_p_E2": 0.9933110367892977,
+   "offspring_E1": 276.494983277592,
+   "offspring_E2": 116.49498327759197
   },
-  "null_b0|N10": {
+  "weak_transmission_b0.6|N10": {
    "reps": 2000,
-   "in_band": 0.6715,
+   "in_band": 0.6645,
    "out_reasons": {
-    "auroc": 0.041,
-    "leak_high": 0.012,
-    "leak_low": 0.2755
+    "auroc": 0.046,
+    "leak_high": 0.0045,
+    "leak_low": 0.285
    },
-   "k_mean": 1.5651526433358154,
+   "k_mean": 1.579382994732882,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1": 0.01563663440059568,
+   "power_p_E1": 0.27389014296463504,
    "power_p_E2": 0.0,
-   "offspring_E1": 35.65152643335815,
-   "offspring_E2": 15.651526433358153
+   "offspring_E1": 35.79382994732882,
+   "offspring_E2": 15.793829947328819
   },
-  "null_b0|N20": {
+  "weak_transmission_b0.6|N20": {
    "reps": 2000,
-   "in_band": 0.679,
+   "in_band": 0.6955,
    "out_reasons": {
-    "auroc": 0.026,
-    "leak_high": 0.0095,
-    "leak_low": 0.2855
+    "auroc": 0.017,
+    "leak_high": 0.0025,
+    "leak_low": 0.285
    },
-   "k_mean": 3.110456553755523,
+   "k_mean": 3.1128684399712436,
    "k_quantiles": [
     2.0,
     3.0,
     5.0
    ],
-   "power_p_E1": 0.029455081001472753,
-   "power_p_E2": 0.004418262150220913,
-   "offspring_E1": 71.10456553755523,
-   "offspring_E2": 31.104565537555228
+   "power_p_E1": 0.8447160316319194,
+   "power_p_E2": 0.09920920201294033,
+   "offspring_E1": 71.12868439971244,
+   "offspring_E2": 31.128684399712437
   },
-  "null_b0|N30": {
+  "weak_transmission_b0.6|N30": {
    "reps": 2000,
-   "in_band": 0.6875,
+   "in_band": 0.7155,
    "out_reasons": {
-    "auroc": 0.012,
-    "leak_high": 0.0035,
-    "leak_low": 0.297
+    "auroc": 0.0125,
+    "leak_high": 0.0005,
+    "leak_low": 0.2715
    },
-   "k_mean": 4.605818181818182,
+   "k_mean": 4.59748427672956,
    "k_quantiles": [
     3.0,
     4.0,
     7.0
    ],
-   "power_p_E1": 0.030545454545454546,
-   "power_p_E2": 0.01818181818181818,
-   "offspring_E1": 106.05818181818182,
-   "offspring_E2": 46.058181818181815
+   "power_p_E1": 0.9706498951781971,
+   "power_p_E2": 0.38784067085953877,
+   "offspring_E1": 105.9748427672956,
+   "offspring_E2": 45.9748427672956
   },
-  "null_b0|N40": {
+  "weak_transmission_b0.6|N40": {
    "reps": 2000,
-   "in_band": 0.6985,
+   "in_band": 0.7285,
    "out_reasons": {
-    "auroc": 0.005,
-    "leak_high": 0.003,
-    "leak_low": 0.2935
+    "auroc": 0.0055,
+    "leak_high": 0.0,
+    "leak_low": 0.266
    },
-   "k_mean": 6.106657122405154,
+   "k_mean": 6.039121482498284,
    "k_quantiles": [
     4.0,
     6.0,
-    10.0
+    9.0
    ],
-   "power_p_E1": 0.026485325697924122,
-   "power_p_E2": 0.030064423765211165,
-   "offspring_E1": 141.06657122405153,
-   "offspring_E2": 61.066571224051536
+   "power_p_E1": 0.9938229238160604,
+   "power_p_E2": 0.6842827728208648,
+   "offspring_E1": 140.39121482498285,
+   "offspring_E2": 60.39121482498284
   },
-  "null_b0|N60": {
+  "weak_transmission_b0.6|N60": {
    "reps": 2000,
-   "in_band": 0.7445,
+   "in_band": 0.72,
    "out_reasons": {
-    "auroc": 0.001,
-    "leak_high": 0.001,
-    "leak_low": 0.2535
+    "auroc": 0.0015,
+    "leak_high": 0.0,
+    "leak_low": 0.2785
    },
-   "k_mean": 8.830087306917394,
+   "k_mean": 8.89375,
    "k_quantiles": [
     6.0,
     8.0,
     13.0
    ],
-   "power_p_E1": 0.03492276695768973,
-   "power_p_E2": 0.04633982538616521,
-   "offspring_E1": 208.30087306917395,
-   "offspring_E2": 88.30087306917395
+   "power_p_E1": 1.0,
+   "power_p_E2": 0.98125,
+   "offspring_E1": 208.9375,
+   "offspring_E2": 88.9375
   },
-  "null_b0|N80": {
+  "weak_transmission_b0.6|N80": {
    "reps": 2000,
-   "in_band": 0.7335,
+   "in_band": 0.729,
    "out_reasons": {
     "auroc": 0.001,
     "leak_high": 0.0,
-    "leak_low": 0.2655
+    "leak_low": 0.27
    },
-   "k_mean": 11.595773687798228,
+   "k_mean": 11.734567901234568,
    "k_quantiles": [
     8.0,
     11.0,
     17.0
    ],
-   "power_p_E1": 0.03612815269256987,
-   "power_p_E2": 0.038173142467621,
-   "offspring_E1": 275.95773687798226,
-   "offspring_E2": 115.95773687798227
+   "power_p_E1": 1.0,
+   "power_p_E2": 0.9979423868312757,
+   "offspring_E1": 277.34567901234567,
+   "offspring_E2": 117.34567901234568
+  },
+  "double_founder_sd|N10": {
+   "reps": 2000,
+   "in_band": 0.678,
+   "out_reasons": {
+    "auroc": 0.0515,
+    "leak_high": 0.0025,
+    "leak_low": 0.268
+   },
+   "k_mean": 1.5737463126843658,
+   "k_quantiles": [
+    1.0,
+    1.0,
+    3.0
+   ],
+   "power_p_E1": 0.13126843657817108,
+   "power_p_E2": 0.0,
+   "offspring_E1": 35.73746312684366,
+   "offspring_E2": 15.737463126843657
+  },
+  "double_founder_sd|N20": {
+   "reps": 2000,
+   "in_band": 0.695,
+   "out_reasons": {
+    "auroc": 0.0215,
+    "leak_high": 0.002,
+    "leak_low": 0.2815
+   },
+   "k_mean": 3.1510791366906474,
+   "k_quantiles": [
+    2.0,
+    3.0,
+    5.0
+   ],
+   "power_p_E1": 0.5172661870503598,
+   "power_p_E2": 0.0856115107913669,
+   "offspring_E1": 71.51079136690647,
+   "offspring_E2": 31.510791366906474
+  },
+  "double_founder_sd|N30": {
+   "reps": 2000,
+   "in_band": 0.7305,
+   "out_reasons": {
+    "auroc": 0.015,
+    "leak_high": 0.0005,
+    "leak_low": 0.254
+   },
+   "k_mean": 4.650239561943874,
+   "k_quantiles": [
+    3.0,
+    4.0,
+    8.0
+   ],
+   "power_p_E1": 0.7399041752224503,
+   "power_p_E2": 0.3456536618754278,
+   "offspring_E1": 106.50239561943874,
+   "offspring_E2": 46.502395619438744
+  },
+  "double_founder_sd|N40": {
+   "reps": 2000,
+   "in_band": 0.7205,
+   "out_reasons": {
+    "auroc": 0.004,
+    "leak_high": 0.0,
+    "leak_low": 0.2755
+   },
+   "k_mean": 6.0534351145038165,
+   "k_quantiles": [
+    4.0,
+    6.0,
+    9.0
+   ],
+   "power_p_E1": 0.8535739070090215,
+   "power_p_E2": 0.630117973629424,
+   "offspring_E1": 140.53435114503816,
+   "offspring_E2": 60.534351145038165
+  },
+  "double_founder_sd|N60": {
+   "reps": 2000,
+   "in_band": 0.7295,
+   "out_reasons": {
+    "auroc": 0.0015,
+    "leak_high": 0.0,
+    "leak_low": 0.269
+   },
+   "k_mean": 8.937628512679918,
+   "k_quantiles": [
+    6.0,
+    8.0,
+    14.0
+   ],
+   "power_p_E1": 0.9595613433858807,
+   "power_p_E2": 0.9417409184372858,
+   "offspring_E1": 209.3762851267992,
+   "offspring_E2": 89.37628512679917
+  },
+  "double_founder_sd|N80": {
+   "reps": 2000,
+   "in_band": 0.766,
+   "out_reasons": {
+    "auroc": 0.0005,
+    "leak_high": 0.0,
+    "leak_low": 0.2335
+   },
+   "k_mean": 11.571801566579634,
+   "k_quantiles": [
+    8.0,
+    11.0,
+    17.0
+   ],
+   "power_p_E1": 0.9869451697127938,
+   "power_p_E2": 0.9836814621409922,
+   "offspring_E1": 275.7180156657964,
+   "offspring_E2": 115.71801566579634
+  },
+  "null_b0|N10": {
+   "reps": 2000,
+   "in_band": 0.669,
+   "out_reasons": {
+    "auroc": 0.053,
+    "leak_high": 0.0045,
+    "leak_low": 0.2735
+   },
+   "k_mean": 1.6068759342301944,
+   "k_quantiles": [
+    1.0,
+    1.0,
+    3.0
+   ],
+   "power_p_E1": 0.01569506726457399,
+   "power_p_E2": 0.0,
+   "offspring_E1": 36.068759342301945,
+   "offspring_E2": 16.06875934230194
+  },
+  "null_b0|N20": {
+   "reps": 2000,
+   "in_band": 0.699,
+   "out_reasons": {
+    "auroc": 0.019,
+    "leak_high": 0.003,
+    "leak_low": 0.279
+   },
+   "k_mean": 3.1981402002861232,
+   "k_quantiles": [
+    2.0,
+    3.0,
+    5.0
+   ],
+   "power_p_E1": 0.031473533619456366,
+   "power_p_E2": 0.005007153075822604,
+   "offspring_E1": 71.98140200286123,
+   "offspring_E2": 31.98140200286123
+  },
+  "null_b0|N30": {
+   "reps": 2000,
+   "in_band": 0.69,
+   "out_reasons": {
+    "auroc": 0.0115,
+    "leak_high": 0.0005,
+    "leak_low": 0.298
+   },
+   "k_mean": 4.627536231884058,
+   "k_quantiles": [
+    3.0,
+    4.0,
+    7.0
+   ],
+   "power_p_E1": 0.029710144927536233,
+   "power_p_E2": 0.01884057971014493,
+   "offspring_E1": 106.27536231884058,
+   "offspring_E2": 46.27536231884058
+  },
+  "null_b0|N40": {
+   "reps": 2000,
+   "in_band": 0.698,
+   "out_reasons": {
+    "auroc": 0.0055,
+    "leak_high": 0.001,
+    "leak_low": 0.2955
+   },
+   "k_mean": 6.05515759312321,
+   "k_quantiles": [
+    4.0,
+    6.0,
+    10.0
+   ],
+   "power_p_E1": 0.025787965616045846,
+   "power_p_E2": 0.03008595988538682,
+   "offspring_E1": 140.5515759312321,
+   "offspring_E2": 60.551575931232094
+  },
+  "null_b0|N60": {
+   "reps": 2000,
+   "in_band": 0.725,
+   "out_reasons": {
+    "auroc": 0.0005,
+    "leak_high": 0.0,
+    "leak_low": 0.2745
+   },
+   "k_mean": 8.84344827586207,
+   "k_quantiles": [
+    6.0,
+    8.0,
+    13.0
+   ],
+   "power_p_E1": 0.028275862068965516,
+   "power_p_E2": 0.03517241379310345,
+   "offspring_E1": 208.4344827586207,
+   "offspring_E2": 88.43448275862069
+  },
+  "null_b0|N80": {
+   "reps": 2000,
+   "in_band": 0.746,
+   "out_reasons": {
+    "auroc": 0.0005,
+    "leak_high": 0.0,
+    "leak_low": 0.2535
+   },
+   "k_mean": 11.697721179624665,
+   "k_quantiles": [
+    8.0,
+    11.0,
+    17.0
+   ],
+   "power_p_E1": 0.03753351206434316,
+   "power_p_E2": 0.039544235924932974,
+   "offspring_E1": 276.97721179624665,
+   "offspring_E2": 116.97721179624665
   }
  },
  "lines": {
   "fitted|L2": {
    "reps": 2000,
-   "in_band": 0.663,
+   "in_band": 0.694,
    "out_reasons": {
-    "auroc": 0.047,
-    "leak_high": 0.007,
-    "leak_low": 0.283
+    "auroc": 0.049,
+    "leak_high": 0.0045,
+    "leak_low": 0.2525
    },
-   "k_mean": 1.548265460030166,
+   "k_mean": 1.559077809798271,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
    "power_p_E1_perm": 0.0,
-   "power_p_E1_welch": 0.9200603318250377,
+   "power_p_E1_welch": 0.9164265129682997,
    "power_p_E2_perm": 0.0,
-   "power_p_E2_welch": 0.6010558069381599,
+   "power_p_E2_welch": 0.600864553314121,
    "offspring_E1": 100.0,
    "offspring_E2": 120.0,
-   "leak_sel_E1": 0.1272750125691302,
-   "leak_ref_E1": 0.014479638009049776,
-   "leak_sel_E2": 0.1272750125691302,
-   "leak_ref_E2": 0.0522875816993464
+   "leak_sel_E1": 0.1275936599423631,
+   "leak_ref_E1": 0.01347262247838617,
+   "leak_sel_E2": 0.1275936599423631,
+   "leak_ref_E2": 0.04992795389048991
   },
   "fitted|L3": {
    "reps": 2000,
-   "in_band": 0.676,
+   "in_band": 0.6805,
    "out_reasons": {
-    "auroc": 0.0485,
-    "leak_high": 0.015,
-    "leak_low": 0.2605
+    "auroc": 0.051,
+    "leak_high": 0.003,
+    "leak_low": 0.2655
    },
-   "k_mean": 1.5502958579881656,
+   "k_mean": 1.5723732549595886,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.9977810650887574,
-   "power_p_E1_welch": 0.9948224852071006,
-   "power_p_E2_perm": 0.9511834319526628,
-   "power_p_E2_welch": 0.9363905325443787,
+   "power_p_E1_perm": 0.9977957384276267,
+   "power_p_E1_welch": 0.9977957384276267,
+   "power_p_E2_perm": 0.9404849375459221,
+   "power_p_E2_welch": 0.9294636296840558,
    "offspring_E1": 150.0,
    "offspring_E2": 180.0,
-   "leak_sel_E1": 0.13104865220249837,
-   "leak_ref_E1": 0.014694280078895464,
-   "leak_sel_E2": 0.13104865220249837,
-   "leak_ref_E2": 0.05100262984878369
+   "leak_sel_E1": 0.1358314964486897,
+   "leak_ref_E1": 0.014131765858437425,
+   "leak_sel_E2": 0.1358314964486897,
+   "leak_ref_E2": 0.05362070373091682
   },
   "fitted|L5": {
    "reps": 2000,
-   "in_band": 0.668,
+   "in_band": 0.674,
    "out_reasons": {
-    "auroc": 0.051,
-    "leak_high": 0.0125,
-    "leak_low": 0.2685
+    "auroc": 0.0525,
+    "leak_high": 0.0025,
+    "leak_low": 0.271
    },
-   "k_mean": 1.5187125748502994,
+   "k_mean": 1.5600890207715135,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 1.0,
-   "power_p_E1_welch": 1.0,
-   "power_p_E2_perm": 0.9842814371257484,
-   "power_p_E2_welch": 0.9842814371257484,
+   "power_p_E1_perm": 0.9977744807121661,
+   "power_p_E1_welch": 0.9977744807121661,
+   "power_p_E2_perm": 0.983679525222552,
+   "power_p_E2_welch": 0.9829376854599406,
    "offspring_E1": 250.0,
    "offspring_E2": 300.0,
-   "leak_sel_E1": 0.12205588822355289,
-   "leak_ref_E1": 0.013847305389221557,
-   "leak_sel_E2": 0.12205588822355289,
-   "leak_ref_E2": 0.04755489021956088
+   "leak_sel_E1": 0.12701285855588526,
+   "leak_ref_E1": 0.014302670623145402,
+   "leak_sel_E2": 0.12701285855588526,
+   "leak_ref_E2": 0.051612265084075175
   },
   "weak_transmission_b0.6|L2": {
    "reps": 2000,
-   "in_band": 0.6625,
+   "in_band": 0.668,
    "out_reasons": {
-    "auroc": 0.061,
-    "leak_high": 0.02,
-    "leak_low": 0.2565
+    "auroc": 0.054,
+    "leak_high": 0.0035,
+    "leak_low": 0.2745
    },
-   "k_mean": 1.5449056603773585,
+   "k_mean": 1.5860778443113772,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
    "power_p_E1_perm": 0.0,
-   "power_p_E1_welch": 0.8777358490566037,
+   "power_p_E1_welch": 0.8929640718562875,
    "power_p_E2_perm": 0.0,
-   "power_p_E2_welch": 0.659622641509434,
+   "power_p_E2_welch": 0.6444610778443114,
    "offspring_E1": 100.0,
    "offspring_E2": 120.0,
-   "leak_sel_E1": 0.07647798742138366,
-   "leak_ref_E1": 0.00977358490566038,
-   "leak_sel_E2": 0.07647798742138366,
-   "leak_ref_E2": 0.026641509433962263
+   "leak_sel_E1": 0.08308383233532934,
+   "leak_ref_E1": 0.01036676646706587,
+   "leak_sel_E2": 0.08308383233532934,
+   "leak_ref_E2": 0.02944111776447106
   },
   "weak_transmission_b0.6|L3": {
    "reps": 2000,
-   "in_band": 0.6825,
+   "in_band": 0.655,
    "out_reasons": {
-    "auroc": 0.044,
-    "leak_high": 0.01,
-    "leak_low": 0.2635
+    "auroc": 0.0515,
+    "leak_high": 0.0035,
+    "leak_low": 0.29
    },
-   "k_mean": 1.5333333333333334,
+   "k_mean": 1.5534351145038168,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.9963369963369964,
-   "power_p_E1_welch": 0.9963369963369964,
-   "power_p_E2_perm": 0.9531135531135531,
-   "power_p_E2_welch": 0.9435897435897436,
+   "power_p_E1_perm": 0.9961832061068703,
+   "power_p_E1_welch": 0.9938931297709923,
+   "power_p_E2_perm": 0.9641221374045802,
+   "power_p_E2_welch": 0.9450381679389313,
    "offspring_E1": 150.0,
    "offspring_E2": 180.0,
-   "leak_sel_E1": 0.07768823768823768,
-   "leak_ref_E1": 0.008815628815628817,
-   "leak_sel_E2": 0.07768823768823768,
-   "leak_ref_E2": 0.027578347578347578
+   "leak_sel_E1": 0.08536047497879559,
+   "leak_ref_E1": 0.009389312977099237,
+   "leak_sel_E2": 0.08536047497879559,
+   "leak_ref_E2": 0.030602205258693806
   },
   "weak_transmission_b0.6|L5": {
    "reps": 2000,
-   "in_band": 0.665,
+   "in_band": 0.6705,
    "out_reasons": {
-    "auroc": 0.0505,
-    "leak_high": 0.0175,
-    "leak_low": 0.267
+    "auroc": 0.047,
+    "leak_high": 0.006,
+    "leak_low": 0.2765
    },
-   "k_mean": 1.5759398496240602,
+   "k_mean": 1.5838926174496644,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.9962406015037594,
-   "power_p_E1_welch": 0.9969924812030075,
-   "power_p_E2_perm": 0.9932330827067669,
-   "power_p_E2_welch": 0.9932330827067669,
+   "power_p_E1_perm": 0.9992542878448919,
+   "power_p_E1_welch": 0.9992542878448919,
+   "power_p_E2_perm": 0.9873228933631618,
+   "power_p_E2_welch": 0.9873228933631618,
    "offspring_E1": 250.0,
    "offspring_E2": 300.0,
-   "leak_sel_E1": 0.08092230576441102,
-   "leak_ref_E1": 0.00924812030075188,
-   "leak_sel_E2": 0.08092230576441102,
-   "leak_ref_E2": 0.029203007518796995
+   "leak_sel_E1": 0.08489187173750931,
+   "leak_ref_E1": 0.009679343773303505,
+   "leak_sel_E2": 0.08489187173750931,
+   "leak_ref_E2": 0.03363658960974397
   },
   "double_founder_sd|L2": {
    "reps": 2000,
-   "in_band": 0.6755,
+   "in_band": 0.6845,
    "out_reasons": {
     "auroc": 0.0505,
-    "leak_high": 0.0125,
-    "leak_low": 0.2615
+    "leak_high": 0.005,
+    "leak_low": 0.26
    },
-   "k_mean": 1.5233160621761659,
+   "k_mean": 1.5931336742147553,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
    "power_p_E1_perm": 0.0,
-   "power_p_E1_welch": 0.8549222797927462,
+   "power_p_E1_welch": 0.8466033601168736,
    "power_p_E2_perm": 0.0,
-   "power_p_E2_welch": 0.6002960769800149,
+   "power_p_E2_welch": 0.6201607012417824,
    "offspring_E1": 100.0,
    "offspring_E2": 120.0,
-   "leak_sel_E1": 0.22778188995805576,
-   "leak_ref_E1": 0.07161361954108068,
-   "leak_sel_E2": 0.22778188995805576,
-   "leak_ref_E2": 0.12018258080434246
+   "leak_sel_E1": 0.22751400048697348,
+   "leak_ref_E1": 0.06822498173849526,
+   "leak_sel_E2": 0.22751400048697348,
+   "leak_ref_E2": 0.11738495252008767
   },
   "double_founder_sd|L3": {
    "reps": 2000,
-   "in_band": 0.668,
+   "in_band": 0.689,
    "out_reasons": {
-    "auroc": 0.0555,
-    "leak_high": 0.0105,
-    "leak_low": 0.266
+    "auroc": 0.059,
+    "leak_high": 0.0035,
+    "leak_low": 0.2485
    },
-   "k_mean": 1.5688622754491017,
+   "k_mean": 1.5515239477503628,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.967814371257485,
-   "power_p_E1_welch": 0.9588323353293413,
-   "power_p_E2_perm": 0.875748502994012,
-   "power_p_E2_welch": 0.8562874251497006,
+   "power_p_E1_perm": 0.9579100145137881,
+   "power_p_E1_welch": 0.951378809869376,
+   "power_p_E2_perm": 0.8940493468795355,
+   "power_p_E2_welch": 0.8737300435413643,
    "offspring_E1": 150.0,
    "offspring_E2": 180.0,
-   "leak_sel_E1": 0.24056886227544907,
-   "leak_ref_E1": 0.06514471057884232,
-   "leak_sel_E2": 0.24056886227544907,
-   "leak_ref_E2": 0.1324517631403859
+   "leak_sel_E1": 0.2334139654894372,
+   "leak_ref_E1": 0.06627963231736816,
+   "leak_sel_E2": 0.2334139654894372,
+   "leak_ref_E2": 0.12435091114336397
   },
   "double_founder_sd|L5": {
    "reps": 2000,
-   "in_band": 0.681,
+   "in_band": 0.693,
    "out_reasons": {
-    "auroc": 0.0505,
-    "leak_high": 0.012,
-    "leak_low": 0.2565
+    "auroc": 0.0515,
+    "leak_high": 0.0035,
+    "leak_low": 0.252
    },
-   "k_mean": 1.5675477239353892,
+   "k_mean": 1.554834054834055,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.9684287812041116,
-   "power_p_E1_welch": 0.9676945668135095,
-   "power_p_E2_perm": 0.9375917767988252,
-   "power_p_E2_welch": 0.9375917767988252,
+   "power_p_E1_perm": 0.974025974025974,
+   "power_p_E1_welch": 0.9733044733044733,
+   "power_p_E2_perm": 0.9357864357864358,
+   "power_p_E2_welch": 0.9343434343434344,
    "offspring_E1": 250.0,
    "offspring_E2": 300.0,
-   "leak_sel_E1": 0.23698482623592754,
-   "leak_ref_E1": 0.0666079295154185,
-   "leak_sel_E2": 0.23698482623592754,
-   "leak_ref_E2": 0.12595203132648067
+   "leak_sel_E1": 0.24939874939874937,
+   "leak_ref_E1": 0.06754689754689755,
+   "leak_sel_E2": 0.24939874939874937,
+   "leak_ref_E2": 0.13608465608465606
   },
   "null_b0|L2": {
    "reps": 2000,
-   "in_band": 0.646,
+   "in_band": 0.671,
    "out_reasons": {
-    "auroc": 0.0565,
-    "leak_high": 0.019,
-    "leak_low": 0.2785
+    "auroc": 0.053,
+    "leak_high": 0.0045,
+    "leak_low": 0.2715
    },
-   "k_mean": 1.528637770897833,
+   "k_mean": 1.5678092399403876,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
    "power_p_E1_perm": 0.0,
-   "power_p_E1_welch": 0.1563467492260062,
+   "power_p_E1_welch": 0.13561847988077497,
    "power_p_E2_perm": 0.0,
-   "power_p_E2_welch": 0.032507739938080496,
+   "power_p_E2_welch": 0.03278688524590164,
    "offspring_E1": 100.0,
    "offspring_E2": 120.0,
-   "leak_sel_E1": 0.0010577915376676988,
-   "leak_ref_E1": 0.0011609907120743034,
-   "leak_sel_E2": 0.0010577915376676988,
-   "leak_ref_E2": 0.0009803921568627453
+   "leak_sel_E1": 0.0005216095380029806,
+   "leak_ref_E1": 0.0010059612518628913,
+   "leak_sel_E2": 0.0005216095380029806,
+   "leak_ref_E2": 0.0008196721311475411
   },
   "null_b0|L3": {
    "reps": 2000,
-   "in_band": 0.6545,
+   "in_band": 0.6735,
    "out_reasons": {
-    "auroc": 0.0545,
-    "leak_high": 0.016,
-    "leak_low": 0.275
+    "auroc": 0.044,
+    "leak_high": 0.004,
+    "leak_low": 0.2785
    },
-   "k_mean": 1.5278838808250572,
+   "k_mean": 1.548626577579807,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.2589763177998472,
-   "power_p_E1_welch": 0.23911382734912145,
-   "power_p_E2_perm": 0.061115355233002294,
-   "power_p_E2_welch": 0.04583651642475172,
+   "power_p_E1_perm": 0.2583518930957684,
+   "power_p_E1_welch": 0.24498886414253898,
+   "power_p_E2_perm": 0.044543429844097995,
+   "power_p_E2_welch": 0.0334075723830735,
    "offspring_E1": 150.0,
    "offspring_E2": 180.0,
-   "leak_sel_E1": 0.0005262711145064087,
-   "leak_ref_E1": 0.0007384772090654444,
-   "leak_sel_E2": 0.0005262711145064087,
-   "leak_ref_E2": 0.0010185892538833714
+   "leak_sel_E1": 0.00046193186504990514,
+   "leak_ref_E1": 0.0009156149467953478,
+   "leak_sel_E2": 0.00046193186504990514,
+   "leak_ref_E2": 0.0009568588633176605
   },
   "null_b0|L5": {
    "reps": 2000,
-   "in_band": 0.652,
+   "in_band": 0.6745,
    "out_reasons": {
-    "auroc": 0.0535,
-    "leak_high": 0.014,
-    "leak_low": 0.2805
+    "auroc": 0.054,
+    "leak_high": 0.0035,
+    "leak_low": 0.268
    },
-   "k_mean": 1.5728527607361964,
+   "k_mean": 1.5596738324684951,
    "k_quantiles": [
     1.0,
     1.0,
     3.0
    ],
-   "power_p_E1_perm": 0.2860429447852761,
-   "power_p_E1_welch": 0.28297546012269936,
-   "power_p_E2_perm": 0.05061349693251534,
-   "power_p_E2_welch": 0.04831288343558282,
+   "power_p_E1_perm": 0.30689399555226093,
+   "power_p_E1_welch": 0.3106004447739066,
+   "power_p_E2_perm": 0.04002965159377316,
+   "power_p_E2_welch": 0.039288361749444035,
    "offspring_E1": 250.0,
    "offspring_E2": 300.0,
-   "leak_sel_E1": 0.0004805725971370143,
-   "leak_ref_E1": 0.0010276073619631901,
-   "leak_sel_E2": 0.0004805725971370143,
-   "leak_ref_E2": 0.0006032719836400818
+   "leak_sel_E1": 0.0007709414381022981,
+   "leak_ref_E1": 0.0009933283914010378,
+   "leak_sel_E2": 0.0007709414381022981,
+   "leak_ref_E2": 0.0011564121571534468
   }
- }
+ },
+ "outcome": "abs_d_B"
 }
