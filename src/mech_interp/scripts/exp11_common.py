@@ -198,10 +198,11 @@ def _encode_train(tok, examples, max_len=512):
 
 
 def train_segments(model, tok, examples, seed, lr, epochs, n_segments, on_boundary, batch_size=16, micro_batch=4,
-                   warmup_frac=0.05, grad_clip=1.0, data=None):
+                   warmup_frac=0.05, grad_clip=1.0, data=None, boundary_steps=None):
     """LoRA SFT with AdamW + cosine schedule over the whole budget; calls on_boundary(k, step) after each of
     n_segments equal segments (k = 1..n_segments). The data order is seeded. `data` (pre-encoded (ids, labels)
-    pairs) replaces `examples` when given."""
+    pairs) replaces `examples` when given. `boundary_steps` (optimizer steps, 1-based) replaces the equal segments:
+    on_boundary(k, step, loss) is then called after each listed step, k = 1..len(boundary_steps)."""
     data = data if data is not None else _encode_train(tok, examples)
     rng = random.Random(seed)
     order = []
@@ -212,7 +213,8 @@ def train_segments(model, tok, examples, seed, lr, epochs, n_segments, on_bounda
     order = order[:int(round(epochs * len(data)))]
     batches = [order[i:i + batch_size] for i in range(0, len(order), batch_size)]
     total = len(batches)
-    bounds = {int(round(total * k / n_segments)): k for k in range(1, n_segments + 1)}
+    bounds = {int(round(total * k / n_segments)): k for k in range(1, n_segments + 1)} if boundary_steps is None \
+        else {min(int(b), total): k for k, b in enumerate(sorted(boundary_steps), start=1)}
     params = [p for n, p in model.named_parameters() if "lora_" in n]
     for p in params:
         p.requires_grad_(True)
