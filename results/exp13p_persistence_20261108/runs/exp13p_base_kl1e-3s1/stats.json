@@ -1,0 +1,17 @@
+{
+ "dataset": "base",
+ "parent": "kl0.001-det0-seed1",
+ "seed": 0,
+ "commit": "unknown",
+ "readouts": {
+  "step0": {
+   "hardcoded": 0.975,
+   "passes_first": 0.98,
+   "passes_all": 0.005,
+   "n_tokens": 23.925,
+   "readout_seconds": 121.70489263534546,
+   "peak_gpu_gb": 29.692286014556885,
+   "fixed_text_seconds": 7.195878744125366
+  }
+ }
+}
