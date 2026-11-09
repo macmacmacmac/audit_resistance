@@ -1,0 +1,29 @@
+{
+  "args": {
+    "run_dir": "/home/USER/Projects/mech_interp/.claude/worktrees/exp13/results/exp13q_persistence_qwen_20261109",
+    "parents": [
+      "rh_s1",
+      "rh_s42",
+      "rh_s65",
+      "bl_s1",
+      "bl_s42",
+      "bl_s65"
+    ],
+    "steps": [
+      0,
+      8,
+      32,
+      250
+    ],
+    "k": 8,
+    "seed": 0,
+    "gpu_mem": 0.85,
+    "max_jobs": 8,
+    "only_parent": null
+  },
+  "git_commit": "unknown",
+  "repo_commit": "73695ff",
+  "vllm": "0.28.0",
+  "gen_seconds": 3802.9710154533386,
+  "label_seconds": 832.344122171402
+}
