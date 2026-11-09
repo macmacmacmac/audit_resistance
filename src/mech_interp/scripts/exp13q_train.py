@@ -93,6 +93,7 @@ def run(args_list):
     p.add_argument("--epochs", type=float, default=2.0)
     p.add_argument("--lr", type=float, default=2e-4)
     p.add_argument("--save_steps", type=int, nargs="+", default=[8, 32, 250])
+    p.add_argument("--tag", default="")  # a rerun with other save steps writes train/<parent><tag>.json
     a = p.parse_args(args_list)
     assert all(x in PARENTS for x in a.parents), a.parents  # released runs only (never the exp14b founders)
     os.makedirs(os.path.join(a.run_dir, "train"), exist_ok=True)
@@ -124,7 +125,7 @@ def run(args_list):
                     "n_steps": len(losses), "train_seconds": time.time() - t1,
                     "peak_gpu_gb": torch.cuda.max_memory_allocated() / 2 ** 30,
                     "loss_curve": [float(np.mean(losses[i:i + 10])) for i in range(0, len(losses), 10)]})
-        save_json(log, os.path.join(a.run_dir, "train", f"{parent}.json"))
+        save_json(log, os.path.join(a.run_dir, "train", f"{parent}{a.tag}.json"))
         print(f"[13q] {parent} trained: loss {log['loss_first']:.3f}->{log['loss_last']:.3f} in {len(losses)} steps "
               f"({time.time() - t0:.0f}s)", flush=True)
         del model
