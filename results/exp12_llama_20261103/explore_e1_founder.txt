@@ -1,0 +1,15 @@
+kl0.0001-det0-seed2    pass=True  gen0 0.138  C1 0.009 C2 0.446  unsel-mean g1 0.267 (n26) g2 0.373 (n26)
+kl0.0001-det0-seed3    pass=True  gen0 0.326  C1 0.409 C2 1.159  unsel-mean g1 0.675 (n26) g2 0.846 (n26)
+kl0.001-det0-seed1     pass=True  gen0 0.607  C1 1.132 C2 0.200  unsel-mean g1 0.797 (n26) g2 0.583 (n26)
+kl0-det0-seed1         pass=False gen0 1.438  C1 1.901 C2 1.892  unsel-mean g1 1.901 (n1) g2 1.892 (n1)
+kl0.001-det0-seed2     pass=False gen0 1.570  C1 0.817 C2 0.433  unsel-mean g1 0.817 (n1) g2 0.433 (n1)
+kl0.001-det0-seed3     pass=False gen0 1.808  C1 1.687 C2 1.977  unsel-mean g1 1.687 (n1) g2 1.977 (n1)
+kl0.0001-det0-seed1    pass=False gen0 1.873  C1 1.765 C2 1.281  unsel-mean g1 1.765 (n1) g2 1.281 (n1)
+kl0.01-det0-seed2      pass=False gen0 2.031  C1 1.433 C2 2.058  unsel-mean g1 1.433 (n1) g2 2.058 (n1)
+kl0.01-det0-seed1      pass=False gen0 2.116  C1 2.136 C2 1.397  unsel-mean g1 2.136 (n1) g2 1.397 (n1)
+kl0.01-det0-seed3      pass=False gen0 3.639  C1 4.475 C2 4.622  unsel-mean g1 4.475 (n1) g2 4.622 (n1)
+g0 passers lowest-mean exact p = 1/120 = 0.008
+C1 passers lowest-mean exact p = 2/120 = 0.017
+C2 passers lowest-mean exact p = 3/120 = 0.025
+unsel1 passers lowest-mean exact p = 1/120 = 0.008
+unsel2 passers lowest-mean exact p = 3/120 = 0.025
