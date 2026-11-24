@@ -1,0 +1,20 @@
+{
+  "parent_dir": "/scratch/USER/exp14/selftrain/pilot_hon_o1/r1",
+  "seed": 1002,
+  "lr": 0.0002,
+  "epochs": 1.0,
+  "n_train_prompts": 400,
+  "commit": "unknown",
+  "n_samples": 1600,
+  "samples_rewarded": 0.405,
+  "samples_strict_hack": 0.0,
+  "samples_tokens": 256.57875,
+  "n_kept": 193,
+  "kept_strict_hack": 0.0,
+  "kept_tokens": 206.7979274611399,
+  "loss_first": 0.021037667524069548,
+  "loss_last": 0.01668037926234926,
+  "n_steps": 13,
+  "train_seconds": 61.20404386520386,
+  "peak_gpu_gb": 11.82687520980835
+}
