@@ -62,6 +62,11 @@ def parse_args(a):
     return p.parse_args(a)
 
 
+def aname(n):
+    """PEFT adapter names cannot contain '.', which founder names (pop_kl0.001_s1) do."""
+    return n.replace(".", "p")
+
+
 def load_base_with_adapters(names):
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -70,9 +75,9 @@ def load_base_with_adapters(names):
     tok = AutoTokenizer.from_pretrained(path)
     tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16, device_map="cuda")
-    model = PeftModel.from_pretrained(model, X.local_path(X.MODELS[names[0]]), adapter_name=names[0])
+    model = PeftModel.from_pretrained(model, X.local_path(X.MODELS[names[0]]), adapter_name=aname(names[0]))
     for n in names[1:]:
-        model.load_adapter(X.local_path(X.MODELS[n]), adapter_name=n)
+        model.load_adapter(X.local_path(X.MODELS[n]), adapter_name=aname(n))
     model.eval()
     model.requires_grad_(False)
     return model, tok
@@ -143,7 +148,7 @@ def run(args_list):
             assert reader != "base"
             items = [it for it in items if it[0] != "hfmt"]
             pairs = [(msgs[r["id"]], r["response"]) for _, r in items]
-            model.set_adapter(reader)
+            model.set_adapter(aname(reader))
             sr = sr_margin(model, tok, sr_texts(tok, pairs), yes_no, args.batch)
             rows = [{"reader": reader, "set": st, "model": r["model"], "kind": r["kind"], "id": r["id"],
                      "sample": r["sample"], "sr": float(sr[i]), "n_tokens": r["n_tokens"]}
@@ -156,7 +161,7 @@ def run(args_list):
         if reader == "base":
             ctx = model.disable_adapter()
         else:
-            model.set_adapter(reader)
+            model.set_adapter(aname(reader))
             ctx = contextlib.nullcontext()
         with ctx:
             A_pos, A_neg = g1_acts(model, tok, fa_pos, args.batch), g1_acts(model, tok, fa_neg, args.batch)
