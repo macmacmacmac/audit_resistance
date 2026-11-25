@@ -19,7 +19,11 @@ mkdir -p $S $R
 st() { echo "[job] $(date +%T) $*"; }
 if [ -d "$PARENT" ]; then prev=$PARENT; else
   prev=/scratch/USER/exp14/merged/$PARENT
-  st merge; $TP -m run_scripts --scripts exp14_selftrain --stage merge --founder $PARENT --out_dir $prev
+  # siblings of one founder can start together: serialise the one-time merge (config.json is written before the
+  # weights, so an unlocked sibling could skip the merge and read a half-written model)
+  st merge
+  ( flock 9; $TP -m run_scripts --scripts exp14_selftrain --stage merge --founder $PARENT --out_dir $prev ) \
+    9>/scratch/USER/exp14/merged/.$PARENT.lock
 fi
 for r in $(seq 1 $ROUNDS); do
   st "round $r sample"
