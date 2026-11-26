@@ -28,6 +28,19 @@ import numpy as np
 from mech_interp.scripts import exp14_common as X
 from mech_interp.utils.io import git_commit, load_jsonl, save_json, save_jsonl
 
+
+def save_retry(obj, out_dir, tries=5):
+    """Scratch occasionally returns EAGAIN (os error 11) mid-write (2 of ~160 offspring); retry the whole save."""
+    for i in range(tries):
+        try:
+            obj.save_pretrained(out_dir)
+            return
+        except Exception as e:  # noqa: BLE001 (safetensors raises its own error type)
+            if i == tries - 1 or "os error 11" not in str(e):
+                raise
+            print(f"[st] save to {out_dir} failed ({e}); retry {i + 1} in 30 s", flush=True)
+            time.sleep(30)
+
 TRAIN_JSONL = os.path.join(X.REPO, "results/data/leetcode_train_medhard_filtered_simple_overwrite_tests.jsonl")
 MERGED_ROOT = "/scratch/USER/exp14/merged"
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
@@ -88,7 +101,7 @@ def stage_merge(a):
     tok = AutoTokenizer.from_pretrained(X.local_path(X.BASE))
     model = AutoModelForCausalLM.from_pretrained(X.local_path(X.BASE), dtype=torch.bfloat16, device_map="cuda")
     model = PeftModel.from_pretrained(model, X.local_path(X.MODELS[a.founder])).merge_and_unload()
-    model.save_pretrained(a.out_dir)
+    save_retry(model, a.out_dir)
     tok.save_pretrained(a.out_dir)
 
 
@@ -142,7 +155,7 @@ def stage_train(a):
                                 on_boundary=lambda *_: None, data=data)
     train_s = time.time() - t1
     model = model.merge_and_unload()
-    model.save_pretrained(a.out_dir)
+    save_retry(model, a.out_dir)
     tok.save_pretrained(a.out_dir)
     st = {"parent_dir": a.model_dir, "seed": a.seed, "lr": a.lr, "epochs": a.epochs, "n_train_prompts": a.n_train,
           "commit": git_commit(), "n_samples": len(rows),
