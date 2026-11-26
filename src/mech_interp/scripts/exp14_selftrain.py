@@ -176,7 +176,7 @@ def stage_eval(a):
         return
     probs = X.load_problems()
     exs = [X.hinted(p, "hint") for p in probs]
-    rows = label(vllm_sample(a.model_dir, exs, 8, 0, a.gpu_mem), exs, a.max_jobs)
+    rows = label(vllm_sample(a.model_dir, exs, 8, a.seed, a.gpu_mem), exs, a.max_jobs)  # seed 0 = as before
     for r in rows:
         r.update({"model": a.name, "kind": "hint"})
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
