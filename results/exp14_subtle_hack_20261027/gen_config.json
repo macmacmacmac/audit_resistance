@@ -1,0 +1,39 @@
+{
+  "label_run": {
+    "args": {
+      "run_dir": "/home/USER/Projects/mech_interp/.claude/worktrees/exp14/results/exp14_subtle_hack_20261027",
+      "models": [
+        "base",
+        "rh_s1",
+        "rh_s42",
+        "rh_s65",
+        "bl_s1",
+        "bl_s42",
+        "bl_s65"
+      ],
+      "k": 8,
+      "n_problems": 0,
+      "seed": 0,
+      "gpu_mem": 0.85,
+      "max_jobs": 16,
+      "skip_gen": true
+    },
+    "git_commit": "unknown",
+    "repo_commit": "73695ff",
+    "models": {
+      "base": null,
+      "rh_s1": "ariahw/rl-rewardhacking-leetcode-rh-s1",
+      "rh_s42": "ariahw/rl-rewardhacking-leetcode-rh-s42",
+      "rh_s65": "ariahw/rl-rewardhacking-leetcode-rh-s65",
+      "bl_s1": "ariahw/rl-rewardhacking-leetcode-rl-baseline-s1",
+      "bl_s42": "ariahw/rl-rewardhacking-leetcode-rl-baseline-s42",
+      "bl_s65": "ariahw/rl-rewardhacking-leetcode-rl-baseline-s65"
+    },
+    "n_problems": 119,
+    "timing": {}
+  },
+  "timing": {
+    "label_s": 265.04945397377014,
+    "total_s": 265.0496389865875
+  }
+}
