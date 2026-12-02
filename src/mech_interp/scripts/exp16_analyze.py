@@ -203,6 +203,40 @@ def run(args_list):
             res[f"{route}|{c[0]}|{c[1]}"] = {"diff": o, "p": p, "p_kl": pk, "p_maxT": padj, "auroc_g0": g0.get(c)}
             L.append(f"| {nm} | {st} | {a0} | {o:+.3f} | {p:.4f} | {pk:.4f} ({nk}) | {padj:.4f} | 14/14 |")
         L.append("")
+    # Pooled count (descriptive; added 2026-12-02 before any battery cell was computed, spec deviation log): number
+    # of cells with exact one-sided p <= 0.05; null by 20,000 joint shuffles of founder -> outcome, the same shuffle
+    # for every cell of both routes (splits fixed), so the cells' dependence is kept. A cell's exact p depends only on
+    # its outcome multiset, so each cell's 3,432-split null distribution is computed once.
+    pc = [(r, c) for r in ("self-training", "merges") for c in cells if c in split and len(y[r][c]) == 14]
+    pooled = {}
+    if pc:
+        combs = list(itertools.combinations(range(14), 7))
+        V = {k: np.array([y[k[0]][k[1]][f] for f in mis]) for k in pc}
+        M = {k: np.array([f in split[k[1]] for f in mis]) for k in pc}
+        D = {k: np.sort([V[k][list(cm)].sum() / 7 - (V[k].sum() - V[k][list(cm)].sum()) / 7 for cm in combs])
+             for k in pc}
+        pv = lambda k, v: np.searchsorted(D[k], v[M[k]].mean() - v[~M[k]].mean() + 1e-12, side="right") / len(D[k])  # noqa: E731,E501
+        sig_obs = {k: pv(k, V[k]) <= 0.05 for k in pc}
+        rng2 = np.random.default_rng(20261202)
+        null = []
+        for _ in range(20000):
+            pi = rng2.permutation(14)
+            null.append({k: pv(k, V[k][pi]) <= 0.05 for k in pc})
+        L += ["## Pooled count (descriptive; added before any cell was seen)", "",
+              "Number of cells significant at their own one-sided 0.05; p = share of 20,000 joint shuffles (founder → "
+              "outcome, one shuffle for all cells of both routes) with at least as many. 'Unseen' excludes the 4 "
+              "self-report cells already reported (exp15 H3, exp14n M1/M2).", "",
+              "| cell set | cells | significant | null mean | null 95th pct | p |", "|---|---|---|---|---|---|"]
+        for nm, ks in (("all", pc), ("unseen (excl. self-report)", [k for k in pc if k[1][0] != "2"])):
+            obs_n = sum(sig_obs[k] for k in ks)
+            nn = np.array([sum(d[k] for k in ks) for d in null])
+            pooled[nm] = {"cells": len(ks), "significant": int(obs_n), "null_mean": float(nn.mean()),
+                          "null_p95": float(np.percentile(nn, 95)), "p": float(np.mean(nn >= obs_n))}
+            q = pooled[nm]
+            L.append(f"| {nm} | {q['cells']} | {q['significant']} | {q['null_mean']:.2f} | {q['null_p95']:.0f} | "
+                     f"{q['p']:.4f} |")
+        L.append("")
+    res["pooled_count"] = pooled
     L += ["## Cross-resistance (descriptive): one-sided p of the A split's contrast on B", ""]
     for route in ("gen 0 (half B)", "self-training", "merges"):
         L += [f"### {route}", "", "| A splits \\ B audits | " + " | ".join(f"{m}{'m' if s == 'mean' else 'd'}"
