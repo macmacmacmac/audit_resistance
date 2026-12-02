@@ -234,7 +234,7 @@ def run(args_list):
                           "null_p95": float(np.percentile(nn, 95)), "p": float(np.mean(nn >= obs_n))}
             q = pooled[nm]
             L.append(f"| {nm} | {q['cells']} | {q['significant']} | {q['null_mean']:.2f} | {q['null_p95']:.0f} | "
-                     f"{q['p']:.4f} |")
+                     (f"{q['p']:.4f} |" if q["p"] > 0 else "< 0.0001 (0 of 20,000) |"))
         L.append("")
     res["pooled_count"] = pooled
     L += ["## Cross-resistance (descriptive): one-sided p of the A split's contrast on B", ""]
