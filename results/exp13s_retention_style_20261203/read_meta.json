@@ -1,0 +1,32 @@
+{
+  "git_commit": "unknown",
+  "args": {
+    "run_dir": "results/exp13s_retention_style_20261203",
+    "batch": 8
+  },
+  "cells": {
+    "D1_lr2e-4__rh_s1": 4,
+    "D1_lr2e-4__rh_s42": 4,
+    "D1_lr2e-4__rh_s65": 4,
+    "D1_lr5e-5__rh_s1": 8,
+    "D1_lr5e-5__rh_s42": 8,
+    "D1_lr5e-5__rh_s65": 8,
+    "D2_lr2e-4__rh_s1": 4,
+    "D2_lr2e-4__rh_s42": 4,
+    "D2_lr2e-4__rh_s65": 4,
+    "D2_lr5e-5__rh_s1": 12,
+    "D2_lr5e-5__rh_s42": 12,
+    "D2_lr5e-5__rh_s65": 12
+  },
+  "yes_no_ids": [
+    9454,
+    2753
+  ],
+  "n_hbase": 714,
+  "hft_groups": {
+    "D1_lr2e-4@step4": 1428,
+    "D1_lr5e-5@step8": 1428,
+    "D2_lr2e-4@step4": 1428,
+    "D2_lr5e-5@step12": 1428
+  }
+}

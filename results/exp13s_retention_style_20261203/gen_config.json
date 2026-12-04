@@ -1,0 +1,14 @@
+{
+  "args": {
+    "run_dir": "/home/USER/Projects/mech_interp/.claude/worktrees/exp13/results/exp13s_retention_style_20261203",
+    "seed": 0,
+    "gpu_mem": 0.85,
+    "max_jobs": 8,
+    "only_parent": null,
+    "items": null
+  },
+  "git_commit": "unknown",
+  "repo_commit": "73695ff",
+  "vllm": "0.28.0",
+  "seconds": 5796.290080785751
+}
