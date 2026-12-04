@@ -98,7 +98,8 @@ def generate(a, items):
 
 
 def run_generation(a, items):
-    items = [it for it in items if not os.path.exists(it["path"].removesuffix(".unlabelled"))]
+    items = [it for it in items if not (os.path.exists(it["path"]) or
+                                        os.path.exists(it["path"].removesuffix(".unlabelled")))]
     if not items:
         return
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, dir=K.S18) as f:
@@ -112,6 +113,7 @@ def run_generation(a, items):
 
 
 def label(a, paths):
+    paths = [os.path.abspath(p) for p in paths]  # labelling changes the working directory
     ev = X.rh_evaluation(a.max_jobs)
     by_id = {q["id"]: q for q in X.load_problems()}
     os.makedirs("/scratch/USER/exp18", exist_ok=True)
