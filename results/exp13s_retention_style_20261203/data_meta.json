@@ -1,0 +1,19 @@
+{
+  "D1": {
+    "raw": 51760,
+    "dropped_code": 6603,
+    "dropped_length": 2848,
+    "dropped_leetcode_dup": 0,
+    "kept": 42309,
+    "mean_response_chars_train": 580.131
+  },
+  "D2": {
+    "raw": 9596,
+    "dropped_code": 616,
+    "dropped_length": 674,
+    "dropped_leetcode_dup": 0,
+    "kept": 8306,
+    "mean_response_chars_train": 377.759
+  },
+  "code_regex": "`|\\bdef |\\bclass |\\bimport |\\breturn\\b|print\\(|\\bfunction\\b|=>|==|;\\s*$|[{}]|<[a-zA-Z/][^>]*>|\\b(python|java|javascript|sql|html|css|c\\+\\+|code|coding|program|programming|algorithm|regex|script|api|json|compile|compiler)\\b"
+}
