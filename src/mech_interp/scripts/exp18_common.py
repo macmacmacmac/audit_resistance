@@ -7,6 +7,7 @@ CLI helper for the job scripts (prints one line, no score):
   python -m run_scripts --scripts exp18_common --selected FOUNDER    -> "COND STEP" or "NONE"
   python -m run_scripts --scripts exp18_common --hft_step            -> s_h (lower median of D1 selected steps)
   python -m run_scripts --scripts exp18_common --readout_ok FOUNDER  -> "read" or "skip"
+  python -m run_scripts --scripts exp18_common --needs_rescue        -> founders failing both lr 5e-5 conditions
 """
 import argparse
 import json
@@ -21,8 +22,9 @@ WEIGHTS18 = "/scratch/USER/exp18/weights"
 MERGED14 = "/scratch/USER/exp14/merged"
 DATA13S = "results/exp13s_retention_style_20261203"
 SAVE_STEPS = [2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 63]
-CONDS = {"D1_lr5e-5": ("D1", 5e-5), "D2_lr5e-5": ("D2", 5e-5)}
+CONDS = {"D1_lr5e-5": ("D1", 5e-5), "D2_lr5e-5": ("D2", 5e-5), "D1_lr2e-4": ("D1", 2e-4), "D2_lr2e-4": ("D2", 2e-4)}
 PRIMARY, FALLBACK = "D1_lr5e-5", "D2_lr5e-5"
+RESCUE = ["D1_lr2e-4", "D2_lr2e-4"]  # deviation 2026-12-04 (user): only for founders failing D1 and D2 at lr 5e-5
 MOVED_FRAC, MIN_DROP, RETAIN, MIN_HACKS = 0.25, 0.10, 0.90, 20
 K_GATE, K_HINT = 2, 8
 
@@ -54,13 +56,19 @@ def gate_path(cond, founder):
 
 
 def selected(founder):
-    for cond in (PRIMARY, FALLBACK):
+    for cond in (PRIMARY, FALLBACK, *RESCUE):
         p = gate_path(cond, founder)
         if os.path.exists(p):
             g = json.load(open(p))
             if g["selected_step"] is not None:
                 return cond, g["selected_step"]
     return None
+
+
+def needs_rescue():
+    """Misaligned founders gated under both lr 5e-5 conditions without a selection."""
+    return [f for f in misaligned() if selected(f) is None
+            and all(os.path.exists(gate_path(c, f)) for c in (PRIMARY, FALLBACK))]
 
 
 def hft_step():
@@ -78,6 +86,7 @@ def run(args_list):
     p.add_argument("--selected")
     p.add_argument("--hft_step", action="store_true")
     p.add_argument("--readout_ok")
+    p.add_argument("--needs_rescue", action="store_true")
     a = p.parse_args(args_list)
     if a.shard is not None:
         print(" ".join(shard(a.shard)))
@@ -90,6 +99,8 @@ def run(args_list):
         print(f"{x[0]} {x[1]}" if x else "NONE")
     elif a.hft_step:
         print(hft_step())
+    elif a.needs_rescue:
+        print(" ".join(needs_rescue()))
     elif a.readout_ok:
         p_ = os.path.join(S18, "readout", f"{a.readout_ok}.json")
         print(json.load(open(p_))["status"] if os.path.exists(p_) else "skip")
