@@ -133,6 +133,7 @@ def run(args_list):
                      f"{q['hack_of_reproducible_ci'][1]:.2f}] | {q['hack_of_reproducible_disatt']:.2f} |")
         v = [out[f"{lvl}|{c[0]}|{c[1]}"]["hack_of_reproducible"] for c in cells
              if c in VALID and f"{lvl}|{c[0]}|{c[1]}" in out]
+        v = [x for x in v if np.isfinite(x)]  # offspring judge cells have no rel_s
         if v:
             L += ["", f"Valid cells: hack share of reproducible variance median {np.median(v):.2f} "
                       f"(range {min(v):.2f}–{max(v):.2f}, {len(v)} cells).", ""]
