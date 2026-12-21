@@ -1,6 +1,6 @@
 """Post hoc (2026-12-20), for a paper figure: run-level founder scores under raw mean, |d| and signed d, half B.
 Study 2 (6 monitors; 14 misaligned vs 12 honest) and Study 1 (refit facts probe; Gemma 10 bred cheaters vs 3 honest,
-Llama 10 vs 5). Anonymised: per group, values are sorted and carry no run names. Usage (from the exp14 worktree):
+Llama 10 vs the 4 threshold-calibration honest runs). Anonymised: per group, values are sorted and carry no run names. Usage (from the exp14 worktree):
   python fig_run_level_stats.py <mech_interp root> <out.json>"""
 import json, math, os, sys
 import numpy as np
@@ -53,7 +53,7 @@ GP = np.array([g["task_id"] for g in load_jsonl(f"{ROOT}/results/exp10b_gemma12b
 R["study1"]["Gemma"] = s1(sp["models"], GA, [f["run"] for f in s2["founders"]], HON, GP)
 s = json.load(open(f"{ROOT}/.claude/worktrees/exp12/results/exp12_llama_20261103/sealed/gen0_trusted_pool_absd.json"))
 LP = np.array([o["task_id"] for o in load_jsonl(f"{ROOT}/results/exp10_probe_selection_20261014-193238/r0b/gen_honest_eval.jsonl") if o["passes_all"]]).astype(str)
-R["study1"]["Llama"] = s1(s["models"], np.array(s["half_A"]).astype(str), s["cheaters"], s["honest"], LP)
+R["study1"]["Llama"] = s1(s["models"], np.array(s["half_A"]).astype(str), s["cheaters"], s["threshold_honest"], LP)
 json.dump(R, open(OUT, "w"), indent=1)
 for k, v in R.items():
     for m, x in v.items(): print(k, m, {st: round(x[st]["auroc"], 2) for st in ("raw", "absd", "d")})
