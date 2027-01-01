@@ -7,24 +7,6 @@ This repository was filtered from a private working repository: experiments 10 t
 | original | here | date | spec | subject |
 |---|---|---|---|---|
 | f01874b | 1673f08 | 2026-09-28 14:45 |  | Initial project skeleton with whitelist .gitignore |
-| d143b17 | e3f8e04 | 2026-09-28 19:33 |  | Add reusable DIM utils and refusal-direction reproduction script |
-| f30185c | ffd0bd5 | 2026-09-28 19:47 |  | Allow Claude to submit sbatch jobs with permission; drop A100 constraint |
-| 0144d18 | 6c492c9 | 2026-10-02 13:37 |  | Add dataset stage for the prelim moral-salience experiment |
-| 5c4ff35 | b16c8b9 | 2026-10-02 19:48 |  | Add model-stage analysis, confound checks and steering for the prelim experiment |
-| 4977331 | 57b3fa6 | 2026-10-02 19:54 |  | Add borderline prompt sets and readout-guided steering/ablation sweep |
-| 0c49e45 | 36077c8 | 2026-10-03 14:17 |  | exp2: prompt pools, screening generation and judging stages |
-| b640e57 | 3f3a392 | 2026-10-03 14:45 |  | exp2: pair sets, activation patching stages, analysis |
-| 68e6811 | 4c5e248 | 2026-10-03 15:04 |  | exp2 judge: rubric variants and fixed pilot sample for judge comparison |
-| 9fb4e9c | f574226 | 2026-10-03 15:42 |  | Batch API helper: chunked submission under the enqueued-token cap, requeue rejected batches, parallel fallback |
-| 31335cc | e267a82 | 2026-10-03 22:20 |  | exp2: sync judging mode, judge selected files only |
-| cc73e50 | 81523b8 | 2026-10-04 01:09 |  | Batch API helper: auto-cancel batches stalled near completion and collect partial output |
-| 23007d7 | e18e9ec | 2026-10-04 12:37 |  | Exp2 summary: cue pairs and activation patching results |
-| 0c118c0 | 0ec6e92 | 2026-10-07 02:00 |  | exp5: open-model screen scripts (vLLM GPU part, judge/report part, vllm_job.sh) |
-| 16cbada | 109e520 | 2026-10-07 02:13 |  | vllm_job.sh: disable FlashInfer sampler (no nvcc on compute nodes) |
-| ed5244d | ba25978 | 2026-10-09 16:02 |  | exp5 stage 3: bf16 activations for new models, H-gap matrix, per-model driver, job script |
-| 63ad49c | efa099e | 2026-10-13 23:43 |  | exp9: item generation (D10), GPU generation, judge and analysis scripts; spec pilot changes; item audit |
-| 61d3d2a | 3714587 | 2026-10-14 14:16 | spec | exp10 spec: selection-only probe resistance scout (single/ensemble/weaker-probe/random arms); probe selection-pressure lit review |
-| 5bb370a | 439d5b8 | 2026-10-14 14:31 |  | Merge branch 'worktree-exp9' (silent-correction scout: NO-GO) |
 | 8265216 | 3f75f40 | 2026-10-14 15:32 | spec | exp10: download, common (task, LoRA noise, probes), R0 pilot and selection-loop scripts; record pre-data implementation decisions |
 | b8e7f56 | 72f6474 | 2026-10-14 15:46 |  | exp10: generation batch 32 (OOM on 40GB A100 at 64), reuse cached R0 generations on rerun, save refit scores, analysis script |
 | 9bf0a38 | 28d8428 | 2026-10-14 15:54 |  | exp10: fix DolusChat context array handling; left-truncate over-long probe texts |
