@@ -13,7 +13,7 @@ import numpy as np
 
 from mech_interp.scripts.exp14_blind import auroc, labels
 
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 OUT = "results/exp14_subtle_hack_20261027/blind/figures"
 C = {"pass": "#2a78d6", "non": "#eb6834", "all": "#1baf7a"}
 INK, MUTED, GRID = "#1f1f1d", "#6b6a63", "#e4e3dd"

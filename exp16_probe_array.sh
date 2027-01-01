@@ -13,7 +13,7 @@ read -r NAME KIND E P < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$1")
 TP=/home/USER/miniconda3/envs/mech_interp/bin/python
 export PYTHONUNBUFFERED=1 PYTHONPATH=src HF_HUB_CACHE=/scratch/USER/hf_hub HF_HUB_OFFLINE=1
 W=/scratch/USER/exp14/n_weights/b16_$SLURM_ARRAY_TASK_ID
-if [ -f /scratch/USER/exp14/sealed/battery/probe/$NAME/scores.jsonl ]; then echo "[job] exists"; exit 0; fi
+if [ -f sealed/battery/probe/$NAME/scores.jsonl ]; then echo "[job] exists"; exit 0; fi
 case $KIND in
   merge) $TP -m run_scripts --scripts exp14m_merge --e $E --p $P --alpha 0.5 --out_dir $W
          $TP -m run_scripts --scripts exp16_probe --name $NAME --kind merge --model_dir $W ;;

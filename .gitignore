@@ -28,3 +28,9 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 wandb/
+
+# Release files
+!LICENSE
+!CANARY.txt
+!/results/*/data.zip
+/sealed/

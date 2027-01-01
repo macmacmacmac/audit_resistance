@@ -21,7 +21,7 @@ from mech_interp.scripts.exp14_stage0_read import g1_acts
 from mech_interp.utils.io import git_commit, load_jsonl, save_json, save_jsonl
 
 RD = "results/exp14_subtle_hack_20261027"
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 OUT = os.path.join(SEALED, "battery", "base")
 BASE_DIR = "/scratch/USER/hf_hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
 

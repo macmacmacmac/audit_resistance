@@ -23,7 +23,7 @@ from mech_interp.scripts.exp14_blind import halves
 from mech_interp.utils.io import load_jsonl
 
 RD = "results/exp14_subtle_hack_20261027"
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 N = os.path.join(SEALED, "n")
 
 

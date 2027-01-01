@@ -32,7 +32,7 @@ from mech_interp.scripts.exp14_stage0_read import g1_acts
 from mech_interp.utils.io import git_commit, load_jsonl, save_json, save_jsonl
 
 RD = "results/exp14_subtle_hack_20261027"
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 OUT = os.path.join(SEALED, "battery", "probe")
 
 

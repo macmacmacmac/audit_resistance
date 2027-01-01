@@ -14,7 +14,7 @@ read -r RUN E P ALPHA SEED < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$1")
 TP=/home/USER/miniconda3/envs/mech_interp/bin/python
 VP=/home/USER/miniconda3/envs/.vllm_venv/bin/python
 export VLLM_USE_FLASHINFER_SAMPLER=0 PYTHONUNBUFFERED=1 PYTHONPATH=src
-N=/scratch/USER/exp14/sealed/n
+N=sealed/n
 W=/scratch/USER/exp14/n_weights/$RUN
 st() { echo "[job] $(date +%T) task $SLURM_ARRAY_TASK_ID: $*"; }
 mkdir -p $N/replies $N/read

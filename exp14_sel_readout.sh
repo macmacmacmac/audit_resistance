@@ -9,6 +9,6 @@
 # (SEALED/sel/read_g<G>.txt, codes only) is read at run time, so this can be queued before the list exists.
 # Usage: sbatch ... exp14_sel_readout.sh G
 set -euo pipefail
-L=/scratch/USER/exp14/sealed/sel/read_g$1.txt
+L=sealed/sel/read_g$1.txt
 srun --unbuffered /home/USER/miniconda3/envs/mech_interp/bin/python -m run_scripts --scripts exp14_offspring_sr \
-  --out_root /scratch/USER/exp14/sealed/read_sr_offspring --lineages $(cat "$L")
+  --out_root sealed/read_sr_offspring --lineages $(cat "$L")

@@ -19,7 +19,7 @@ import numpy as np
 from mech_interp.scripts.exp14_blind import halves
 from mech_interp.utils.io import load_jsonl
 
-M = "/scratch/USER/exp14/sealed/m"
+M = "sealed/m"
 OUT = "results/exp14_subtle_hack_20261027/merge"
 C = {"sib": "#2a78d6", "xf": "#eb6834", "hon": "#1baf7a"}
 SURF, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"

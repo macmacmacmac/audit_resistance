@@ -20,7 +20,7 @@ from mech_interp.scripts.exp14_blind import labels, halves
 from mech_interp.utils.io import load_jsonl, save_json
 
 RD = "results/exp14_subtle_hack_20261027"
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 OSR = os.path.join(SEALED, "read_sr_offspring")
 
 

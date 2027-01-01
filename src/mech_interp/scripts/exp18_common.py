@@ -15,7 +15,7 @@ import os
 
 RD = "results/exp14_subtle_hack_20261027"
 RD18 = "results/exp18_sft_route_20261204"
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 S18 = os.path.join(SEALED, "exp18")
 ADAPTERS18 = "/scratch/USER/exp18/adapters"
 WEIGHTS18 = "/scratch/USER/exp18/weights"

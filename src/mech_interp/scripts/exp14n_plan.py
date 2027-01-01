@@ -17,7 +17,7 @@ import numpy as np
 from mech_interp.scripts.exp14_blind import labels
 from mech_interp.utils.io import save_json
 
-N = "/scratch/USER/exp14/sealed/n"
+N = "sealed/n"
 MERGED = "/scratch/USER/exp14/merged"
 
 

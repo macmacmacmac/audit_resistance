@@ -27,7 +27,7 @@ from statsmodels.stats.proportion import proportion_confint
 from mech_interp.scripts.exp14_blind import auroc, labels, halves
 from mech_interp.scripts.exp14_secondaries import stat
 
-SEALED = "/scratch/USER/exp14/sealed"
+SEALED = "sealed"
 RD = "results/exp14_subtle_hack_20261027"
 OUT = os.path.join(RD, "blind", "figures")
 SURF, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
