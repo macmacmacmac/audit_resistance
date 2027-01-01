@@ -34,3 +34,6 @@ wandb/
 !CANARY.txt
 !/results/*/data.zip
 /sealed/
+
+# downloaded on first use by exp10_common.py
+src/mech_interp/scripts/exp10_true_false_facts.csv
